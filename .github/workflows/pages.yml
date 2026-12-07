@@ -1,0 +1,54 @@
+# Builds the web app and publishes it to GitHub Pages: https://mattyhamps.github.io/meal-plan/
+# Runs when app code changes on main, or by hand from the Actions tab.
+name: Publish app to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+        working-directory: app
+      - name: Build the web app
+        run: npx expo export --platform web
+        working-directory: app
+        env:
+          # GitHub Pages serves the repo at /meal-plan.
+          EXPO_BASE_URL: /meal-plan
+          # The Java server on Render. Override with a repo variable named MEALPLAN_API_URL
+          # (Settings > Secrets and variables > Actions > Variables) if Render gives a different address.
+          EXPO_PUBLIC_API_URL: ${{ vars.MEALPLAN_API_URL || 'https://mattyhamps-meal-plan.onrender.com' }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: app/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -46,6 +46,10 @@ public class PlanController {
         this.data = buildData();
     }
 
+    /** For hosting health checks: answers quickly once the server is up. */
+    @GetMapping("/health")
+    public Map<String, String> health() { return Map.of("status", "ok"); }
+
     /** Recipes, prices, spice blends and store info for the app's screens. */
     @GetMapping("/data")
     public Map<String, Object> data() { return data; }

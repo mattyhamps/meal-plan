@@ -9,6 +9,27 @@ server/       Spring Boot (Java 21) planner and API
 data-source/  recipe bank, store prices, and the script that builds the server's data
 ```
 
+## Use it online
+
+**App:** https://mattyhamps.github.io/meal-plan/. Works on your phone, too; use Share › Add to Home Screen for an app icon.
+
+The app is on GitHub Pages and the Java server runs on Render's free plan. The server sleeps after
+15 idle minutes, so the first visit after a break shows "Waking up the planner server" for up to a minute.
+
+### How it's published
+- **App:** `.github/workflows/pages.yml` builds the web app and publishes it to GitHub Pages whenever
+  `app/` changes on `main` (or run it by hand from the **Actions** tab).
+- **Server:** `render.yaml` tells Render to build `server/Dockerfile`. Render redeploys whenever
+  `server/` changes on `main`.
+- **Checks:** `.github/workflows/checks.yml` runs the server tests and the app's type check and lint on every push and pull request.
+
+### One-time setup
+1. **GitHub Pages:** in the repo, **Settings › Pages › Build and deployment › Source: GitHub Actions**.
+2. **Render:** sign in at render.com with GitHub, then **New › Blueprint**, pick `mattyhamps/meal-plan`, and **Apply**.
+   It creates the `mattyhamps-meal-plan` service at `https://mattyhamps-meal-plan.onrender.com`.
+3. If Render gives the server a different address, add a repo variable named `MEALPLAN_API_URL` with that address
+   (**Settings › Secrets and variables › Actions › Variables**), then re-run "Publish app to GitHub Pages" from the **Actions** tab.
+
 ## Run it on GitHub (Codespaces)
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/mattyhamps/meal-plan)
@@ -71,6 +92,7 @@ All plan endpoints are `POST` with JSON and keep no state; the app sends its set
 
 | Endpoint | Body | Returns |
 |---|---|---|
+| `GET /api/health` | | `{"status":"ok"}` once the server is up |
 | `GET /api/data` | | meals, prices (with `basic` flag), blends, store |
 | `/api/plan/generate` | `settings, have, seed` | `choices` and full `plan` |
 | `/api/plan/derive` | `settings, choices, have` | full `plan` |
@@ -99,4 +121,4 @@ App checks: `cd app && npx tsc --noEmit && npx expo lint`.
 - `data-source/cost.py`: unit conversions from recipe amounts to store packages.
 - `data-source/export_app_data.py`: rebuilds `server/src/main/resources/data/*.json`: `python3 data-source/export_app_data.py`.
 
-See `ROADMAP.md` for what's planned next.
+What's next is tracked in [GitHub Issues](https://github.com/mattyhamps/meal-plan/issues).

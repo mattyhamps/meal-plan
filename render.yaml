@@ -1,0 +1,17 @@
+# Render Blueprint: runs the Java planner server on Render's free plan.
+# Set up once: render.com > New > Blueprint > pick this repo > Apply.
+# Free services sleep after 15 idle minutes and take about a minute to wake; the app waits for it.
+services:
+  - type: web
+    name: mattyhamps-meal-plan
+    runtime: docker
+    plan: free
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    healthCheckPath: /api/health
+    buildFilter:
+      paths:
+        - server/**
+    envVars:
+      - key: MEALPLAN_ALLOWED_ORIGINS
+        value: https://mattyhamps.github.io

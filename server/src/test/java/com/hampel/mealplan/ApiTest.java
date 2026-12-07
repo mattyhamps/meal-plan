@@ -25,6 +25,11 @@ class ApiTest {
     @Autowired MockMvc mvc;
 
     @Test
+    void healthAnswers() throws Exception {
+        mvc.perform(get("/api/health")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ok"));
+    }
+
+    @Test
     void dataHasMealsPricesAndBlends() throws Exception {
         mvc.perform(get("/api/data"))
                 .andExpect(status().isOk())

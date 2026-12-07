@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Choices, Plan, Settings, Slot } from './types';
 import { data, loadData, suggestedBudget } from './data';
-import { api, API_LABEL } from './api';
+import { api, API_LABEL, onWaking } from './api';
 
 const KEY = 'mealplan:v1';
 
@@ -63,6 +63,8 @@ export function useApp() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [plan, setPlan] = useState<Plan | null>(null);
+  const [waking, setWaking] = useState(false);
+  useEffect(() => onWaking(setWaking), []);
   const first = useRef(true);
 
   const fail = (e: unknown) =>
@@ -156,7 +158,7 @@ export function useApp() {
   const reset = useCallback(() => setSaved(initial()), []);
 
   return {
-    loaded: storageLoaded && dataReady, error, retry: connect, busy,
+    loaded: storageLoaded && dataReady, error, retry: connect, busy, waking,
     saved, plan: dataReady && saved.choices ? plan : null, have, setSettings, makePlan, swap, move, reset, undo: !!undo, undoPlan, clearUndo,
     stale: dataReady ? staleReason(saved) : null,
     toggleHave: (k: string) => toggle('have', k),
