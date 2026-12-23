@@ -1,0 +1,80 @@
+package com.hampel.mealplan.web;
+
+import static com.hampel.mealplan.web.PlanJson.*;
+
+import com.hampel.mealplan.data.Catalog;
+import com.hampel.mealplan.model.PlanTypes.Generated;
+import com.hampel.mealplan.model.PlanTypes.Moved;
+import com.hampel.mealplan.model.Price;
+import com.hampel.mealplan.planner.Edits;
+import com.hampel.mealplan.planner.Generator;
+import com.hampel.mealplan.planner.Planner;
+import com.hampel.mealplan.planner.Swaps;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.teavm.jso.JSExport;
+
+/**
+ * What the app can call. TeaVM compiles this and the planner to JavaScript (planner.js), where each
+ * method below becomes a plain function, so the app plans on the device and needs no server.
+ * Everything goes in and out as JSON text. The app's side is app/src/planner/index.ts.
+ */
+public final class BrowserPlanner {
+    private static Planner planner;
+    private static Generator generator;
+    private static Swaps swaps;
+
+    private BrowserPlanner() {}
+
+    /** Hand over the recipes and prices. Call once, first. Returns the price keys that are pantry basics. */
+    @JSExport
+    public static String load(String mealsJson, String pricesJson) {
+        Map<String, Price> prices = prices(Json.parse(pricesJson));
+        planner = new Planner(Catalog.of(meals(Json.parse(mealsJson)), prices));
+        generator = new Generator(planner);
+        swaps = new Swaps(planner, generator);
+        Map<String, Object> basics = new LinkedHashMap<>();
+        prices.forEach((key, p) -> { if (Planner.isBasic(key, p)) basics.put(key, true); });
+        return Json.write(basics);
+    }
+
+    /** Make a new week. */
+    @JSExport
+    public static String generate(String request) {
+        Map<String, Object> r = map(Json.parse(request));
+        Generated g = generator.generate(settings(r.get("settings")), have(r.get("have")), integer(r.get("seed")));
+        return Json.write(obj("choices", choicesOut(g.choices()), "plan", plan(g.plan())));
+    }
+
+    /** The full plan (servings, leftovers, groceries, notes) for a week of chosen recipes. */
+    @JSExport
+    public static String derive(String request) {
+        Map<String, Object> r = map(Json.parse(request));
+        return Json.write(plan(planner.derive(choices(r.get("choices")), settings(r.get("settings")), have(r.get("have")))));
+    }
+
+    /** Three alternatives for one meal, with how each changes the total. */
+    @JSExport
+    public static String swaps(String request) {
+        Map<String, Object> r = map(Json.parse(request));
+        return Json.write(each(swaps.options(choices(r.get("choices")), integer(r.get("day")), slot(r.get("slot")),
+                settings(r.get("settings")), have(r.get("have")), integer(r.get("seed")), 3), PlanJson::swapOption));
+    }
+
+    /** Put a recipe in a slot. */
+    @JSExport
+    public static String swap(String request) {
+        Map<String, Object> r = map(Json.parse(request));
+        return Json.write(choicesOut(Edits.applySwap(choices(r.get("choices")), integer(r.get("day")),
+                slot(r.get("slot")), str(r.get("recipeId")))));
+    }
+
+    /** Move a dinner to another day (trading places with what's there). */
+    @JSExport
+    public static String move(String request) {
+        Map<String, Object> r = map(Json.parse(request));
+        Moved m = Edits.moveDinner(choices(r.get("choices")), settings(r.get("settings")), integer(r.get("from")),
+                integer(r.get("to")));
+        return Json.write(obj("choices", choicesOut(m.choices()), "settings", settingsOut(m.settings())));
+    }
+}

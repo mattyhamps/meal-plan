@@ -3,7 +3,7 @@ import type { Choices, Data, Ing, Meal, Price, Settings } from './types';
 
 export const totalMinutes = (m: Meal) => (m.prep ?? 0) + (m.cook ?? 0);
 
-/** Pantry basics (spices, oil, soy sauce...): the server marks these on each price. */
+/** Pantry basics (spices, oil, soy sauce...): the planner decides these, marked on each price. */
 export const isBasic = (_key: string, p?: Price) => !!p?.basic;
 
 const indexCache = new WeakMap<Meal[], Record<string, Meal>>();

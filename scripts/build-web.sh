@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Build the web version of the app into app/dist. The server serves it, so the app calls the API
-# on the same address (that's why EXPO_PUBLIC_API_URL is empty). Re-run after changing app code.
+# Build the web version of the app into app/dist: compile the Java planner to JavaScript, then the app.
+# Re-run after changing Java or app code.
 set -euo pipefail
-cd "$(dirname "$0")/../app"
-EXPO_PUBLIC_API_URL= npx expo export --platform web
+cd "$(dirname "$0")/.."
+(cd server && ./mvnw -q -DskipTests package)
+cd app && npx expo export --platform web

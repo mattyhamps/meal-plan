@@ -3,7 +3,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { App } from '../state';
 import { amountText, formatQty, ingredientText, mealIndex, pieceHint, totalMinutes } from '../format';
 import { CookAhead, DAYS, FreezeNote, Plan, Slot, SwapOption } from '../types';
-import { api } from '../api';
+import { planner } from '../planner';
 import { blends, data } from '../data';
 import { Button, C, Card, H1, H2, money, P, Small } from '../ui';
 
@@ -40,14 +40,14 @@ export function PlanScreen({ app, openRecipe, goSetup }: {
   const [swapSeed, setSwapSeed] = useState(1);
   const s = saved.settings;
 
-  // swap suggestions come from the server; keep the answer only for the request it belongs to
+  // swap suggestions arrive a moment later; keep the answer only for the request it belongs to
   const optionsKey = swapFor ? `${swapFor.day}-${swapFor.slot}-${swapSeed}-${JSON.stringify(saved.choices)}` : '';
   const [fetched, setFetched] = useState<{ key: string; list: SwapOption[] } | null>(null);
   const options = fetched && fetched.key === optionsKey ? fetched.list : null;
   useEffect(() => {
     if (!swapFor || !saved.choices) return;
     let live = true;
-    api.swaps(s, saved.choices, saved.have, swapFor.day, swapFor.slot, swapSeed)
+    planner.swaps(s, saved.choices, saved.have, swapFor.day, swapFor.slot, swapSeed)
       .then(list => { if (live) setFetched({ key: optionsKey, list }); })
       .catch(() => { if (live) setFetched({ key: optionsKey, list: [] }); });
     return () => { live = false; };

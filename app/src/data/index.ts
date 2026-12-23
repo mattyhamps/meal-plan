@@ -1,7 +1,10 @@
-// Recipes, prices and blends come from the planner server when the app starts (see loadData).
-// These objects are filled in place, so screens can import them directly.
-import { api } from '../api';
-import type { Data } from '../types';
+// Recipes, prices, blends and store info, bundled with the app.
+import blendList from '../planner/generated/blends.json';
+import info from '../planner/generated/meta.json';
+import meals from '../planner/generated/meals.json';
+import prices from '../planner/generated/prices.json';
+import { isBasicKey } from '../planner';
+import type { Data, Meal, Price } from '../types';
 
 export type Blend = {
   id: string; name: string; kind: string; packetSize?: string;
@@ -10,18 +13,12 @@ export type Blend = {
   batch?: string[]; method?: string; buy?: string; source?: string;
 };
 
-export const data: Data = { meals: [], prices: {} };
-export const blends: Record<string, Blend> = {};
-export const meta: { store: { name?: string; address?: string }; asOf: string } = { store: {}, asOf: '' };
-
-export async function loadData() {
-  const d = await api.data();
-  data.meals = d.meals; // a new array, so cached lookups rebuild
-  data.prices = d.prices;
-  for (const b of d.blends as Blend[]) blends[b.id] = b;
-  meta.store = d.store;
-  meta.asOf = d.asOf;
-}
+export const data: Data = {
+  meals: meals as Meal[],
+  prices: Object.fromEntries(Object.entries(prices).map(([key, p]): [string, Price] => [key, { ...p, basic: isBasicKey(key) }])),
+};
+export const blends: Record<string, Blend> = Object.fromEntries((blendList as Blend[]).map(b => [b.id, b]));
+export const meta: { store: { name?: string; address?: string }; asOf: string } = info;
 
 // Starting budgets, set a bit above the cheapest week the planner can find for each household size
 // when you're buying everything except pantry basics.

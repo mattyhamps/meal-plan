@@ -12,15 +12,17 @@ Repo: https://github.com/mattyhamps/meal-plan
 **Layout**
 ```
 app/          Expo (React Native + web) app: screens only, in TypeScript. Read app/AGENTS.md before touching it.
-server/       Spring Boot 4.2 on Java 21: the planner, the REST API, and tests. All backend logic lives here.
+server/       The planner in Java 21, compiled to JavaScript for the app by TeaVM, and its tests. (Also an old Spring Boot
+              API the app no longer uses; task 0.2 removes it.)
 data-source/  Recipe bank, ACME Havertown price list, and (for now) Python scripts that build the server's data.
 .github/      checks.yml (tests on every push/PR) and pages.yml (publishes the app to GitHub Pages).
-render.yaml   Runs server/Dockerfile on Render's free plan.
+render.yaml   Not used; task 0.2 removes it.
 ```
 
 **Commands**
-- Server tests: `cd server && ./mvnw test`
-- Run the server: `cd server && ./mvnw spring-boot:run` (http://localhost:8080)
+- Planner tests: `cd server && ./mvnw test`
+- Compile the planner for the app (needed before the app checks): `cd server && ./mvnw -DskipTests package`
+- Check the compiled planner: `node server/src/test/js/check-planner.js`
 - App checks: `cd app && npx tsc --noEmit && npx expo lint`
 - Run the app: `cd app && npx expo start --web`
 - Add app packages with `npx expo install <pkg>`, never `npm install <pkg>`.
@@ -38,7 +40,7 @@ render.yaml   Runs server/Dockerfile on Render's free plan.
    *without* updating them. Only run `./mvnw test -Dgolden.update=true` when a task deliberately changes behavior,
    and list in the PR which kinds of cases changed and why.
 6. **Tunable numbers go in `server/.../planner/Rules.java`**, with a comment saying what each one does.
-7. **Before finishing a task:** server tests, `npx tsc --noEmit` and `npx expo lint` all pass, and the README is
+7. **Before finishing a task:** planner tests, the compiled planner check, `npx tsc --noEmit` and `npx expo lint` all pass, and the README is
    updated if commands or setup changed.
 8. **Stop and ask Matthew before:** adding a dependency not named in the task, changing an API endpoint in a way the
    current app can't handle, or anything that needs an account, money, a password, or a website's permission.
@@ -47,19 +49,20 @@ render.yaml   Runs server/Dockerfile on Render's free plan.
 
 ---
 
-## Task 0: Check the hosting works
+## Task 0: Run the planner in the app, with no server
 
-- [ ] **0.1 Confirm the live app and server work.**
-  - Open https://mattyhamps-meal-plan.onrender.com/api/health. It should answer `{"status":"ok"}`; the first try can take
-    about a minute while the free server wakes.
-  - Open https://mattyhamps.github.io/meal-plan/ and make a plan.
-  - If Render isn't set up yet, Matthew does this by hand: sign in at render.com with GitHub, then **New › Blueprint**,
-    pick `mattyhamps/meal-plan`, and **Apply**. If Render gives a different address than `mattyhamps-meal-plan.onrender.com`,
-    add a repo variable `MEALPLAN_API_URL` with that address (Settings › Secrets and variables › Actions › Variables) and
-    re-run "Publish app to GitHub Pages" from the Actions tab.
-  - If the Render build fails, read its deploy log, fix the cause on a branch, and open a PR. The Docker image has never
-    been built outside Render.
-  - **Done when:** the live app makes a plan. No PR needed if nothing had to change.
+The first plan was to host the Java server on Render. Matthew chose to set this repo up like scare-a-mouse instead:
+the planner stays in Java, and TeaVM compiles it to JavaScript that runs inside the app, all on GitHub Pages.
+
+- [x] **0.1 Compile the planner to JavaScript and use it in the app.**
+  - `com.hampel.mealplan.web.BrowserPlanner` is what the app calls; `app/src/planner/index.ts` is the app's side.
+  - `server/src/test/js/check-planner.js` checks the JavaScript against the same golden files as the Java tests.
+  - **Done when:** the app makes a plan with no server, and after merging, so does https://mattyhamps.github.io/meal-plan/.
+
+- [ ] **0.2 Remove the server.**
+  - Remove Spring Boot, the REST API and `ApiTest`, `render.yaml`, the Dockerfile and `scripts/start.sh`, and the
+    Codespaces setup if it's no longer useful.
+  - Rename `server/` to `planner/`, and update this plan's later tasks, which still talk about endpoints and Render.
 
 ---
 
