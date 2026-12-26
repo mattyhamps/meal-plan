@@ -7,10 +7,11 @@ import com.hampel.mealplan.model.Meal;
 import com.hampel.mealplan.model.Pin;
 import com.hampel.mealplan.model.PlanTypes.Cooked;
 import com.hampel.mealplan.model.PlanTypes.Generated;
-import com.hampel.mealplan.model.PlanTypes.GroceryItem;
 import com.hampel.mealplan.model.PlanTypes.Plan;
 import com.hampel.mealplan.model.Settings;
 import com.hampel.mealplan.model.Slot;
+import com.hampel.mealplan.planner.Planner.Cost;
+import com.hampel.mealplan.planner.Planner.Pricer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -96,25 +97,20 @@ public final class Generator {
     }
 
     /** Lower is better: being over budget hurts most, then food bought but not eaten. Favorites help. */
-    static double objective(Plan p, double budget, Set<String> favorites, PinPlan pins) {
-        double missing = pins.isEmpty() ? 0 : pins.missingFrom(p).size() * MISSING_PIN_PENALTY;
-        if (p.total() > budget) return missing + (p.total() - budget) * OVER_BUDGET_WEIGHT + wasteScore(p);
-        return missing + wasteScore(p) - favoritesIn(p, favorites) * FAVORITE_BONUS;
+    static double objective(Cost c, double budget, Set<String> favorites, PinPlan pins) {
+        double missing = pins.isEmpty() ? 0 : pins.missingFrom(c.cooked()).size() * MISSING_PIN_PENALTY;
+        if (c.total() > budget) return missing + (c.total() - budget) * OVER_BUDGET_WEIGHT + wasteScore(c);
+        return missing + wasteScore(c) - favoritesIn(c, favorites) * FAVORITE_BONUS;
     }
 
     /** How many different favorites the week cooks. */
-    private static long favoritesIn(Plan p, Set<String> favorites) {
+    private static long favoritesIn(Cost c, Set<String> favorites) {
         if (favorites.isEmpty()) return 0;
-        return p.cooked().stream().map(Cooked::recipeId).distinct().filter(favorites::contains).count();
+        return c.cooked().stream().map(Cooked::recipeId).distinct().filter(favorites::contains).count();
     }
 
     /** Money spent on food that doesn't get eaten this week, plus a penalty for orphan portions. */
-    public static double wasteScore(Plan p) {
-        double bought = 0, used = 0;
-        for (GroceryItem g : p.groceries()) if (!g.basic()) bought += g.cost();
-        for (GroceryItem g : p.groceries()) if (!g.basic()) used += g.needed() * g.price() / g.size();
-        return bought - used + p.unusedPortions() * UNUSED_PORTION_PENALTY;
-    }
+    private static double wasteScore(Cost c) { return c.uneaten() + c.unusedPortions() * UNUSED_PORTION_PENALTY; }
 
     private boolean dinnerAllowed(Choices choices, int day, Meal m, Settings s) {
         int same = 0;
@@ -127,15 +123,15 @@ public final class Generator {
         return same < MAX_SAME_PROTEIN;
     }
 
-    private record Week(Choices choices, Plan plan) {}
+    private record Week(Choices choices, Cost cost) {}
 
     private record Move(Slot slot, int day) {}
 
     /** Improve a week one meal at a time until no single change helps. */
-    private Week improve(Choices start, Settings s, Set<String> have, Set<String> favorites, PinPlan pins, Rng r) {
+    private Week improve(Choices start, Settings s, Pricer pricer, Set<String> favorites, PinPlan pins, Rng r) {
         Choices choices = start;
-        Plan plan = planner.derive(choices, s, have);
-        double score = objective(plan, s.budget(), favorites, pins);
+        Cost cost = pricer.price(choices);
+        double score = objective(cost, s.budget(), favorites, pins);
         Map<Slot, List<Meal>> pools = new EnumMap<>(Slot.class);
         for (Slot slot : Slot.values()) pools.put(slot, pool(slot, s));
         for (int pass = 0; pass < MAX_PASSES; pass++) {
@@ -154,11 +150,11 @@ public final class Generator {
                     if (slot == Slot.DINNER && !dinnerAllowed(choices, d, m, s)) continue;
                     if (slot != Slot.DINNER && indexOf(choices.get(slot), m.id()) >= 0) continue;
                     Choices next = Edits.applySwap(choices, d, slot, m.id());
-                    Plan p = planner.derive(next, s, have);
-                    double sc = objective(p, s.budget(), favorites, pins);
+                    Cost c = pricer.price(next);
+                    double sc = objective(c, s.budget(), favorites, pins);
                     if (sc < score - 0.01) {
                         choices = next;
-                        plan = p;
+                        cost = c;
                         score = sc;
                         improved = true;
                     }
@@ -166,7 +162,7 @@ public final class Generator {
             }
             if (!improved) break;
         }
-        return new Week(choices, plan);
+        return new Week(choices, cost);
     }
 
     private static int indexOf(String[] a, String v) {
@@ -174,7 +170,7 @@ public final class Generator {
         return -1;
     }
 
-    private record Candidate(Choices choices, Plan plan, double score) {}
+    private record Candidate(Choices choices, double score) {}
 
     /**
      * Make a week.
@@ -184,17 +180,17 @@ public final class Generator {
      */
     public Generated generate(Settings s, Set<String> have, long seed, Set<String> favorites, List<Pin> pinned) {
         PinPlan pins = new PinPlan(pinned, s, planner.catalog());
-        Week week = search(s, have, seed, favorites, pins);
-        return new Generated(week.choices(), week.plan(), pins.noticesFor(week.plan(), s.budget()));
+        Choices week = search(s, planner.new Pricer(s, have), seed, favorites, pins).choices();
+        Plan plan = planner.derive(week, s, have);
+        return new Generated(week, plan, pins.noticesFor(plan, s.budget()));
     }
 
-    private Week search(Settings s, Set<String> have, long seed, Set<String> favorites, PinPlan pins) {
+    private Week search(Settings s, Pricer pricer, long seed, Set<String> favorites, PinPlan pins) {
         Rng r = new Rng(seed);
         List<Candidate> cands = new ArrayList<>();
         for (int t = 0; t < SAMPLES; t++) {
             Choices choices = randomChoices(s, favorites, pins, r);
-            Plan plan = planner.derive(choices, s, have);
-            cands.add(new Candidate(choices, plan, objective(plan, s.budget(), favorites, pins)));
+            cands.add(new Candidate(choices, objective(pricer.price(choices), s.budget(), favorites, pins)));
         }
         cands.sort(Comparator.comparingDouble(Candidate::score));
         // polish a mix of the best and some random ones so results don't all look alike
@@ -203,14 +199,14 @@ public final class Generator {
         List<Candidate> others = r.shuffle(cands.subList(1, Math.min(30, cands.size())));
         starts.addAll(others.subList(0, Math.min(POLISH - 1, others.size())));
         List<Week> done = new ArrayList<>();
-        for (Candidate c : starts) done.add(improve(c.choices(), s, have, favorites, pins, r));
+        for (Candidate c : starts) done.add(improve(c.choices(), s, pricer, favorites, pins, r));
         if (!pins.isEmpty()) {
-            List<Week> complete = done.stream().filter(w -> pins.missingFrom(w.plan()).isEmpty()).toList();
+            List<Week> complete = done.stream().filter(w -> pins.missingFrom(w.cost().cooked()).isEmpty()).toList();
             if (!complete.isEmpty()) done = complete;
         }
-        List<Week> under = done.stream().filter(w -> w.plan().total() <= s.budget()).toList();
+        List<Week> under = done.stream().filter(w -> w.cost().total() <= s.budget()).toList();
         if (!under.isEmpty()) return under.get((int) Math.floor(r.next() * under.size()));
-        return done.stream().min(Comparator.comparingDouble(w -> w.plan().total())).orElseThrow();
+        return done.stream().min(Comparator.comparingDouble(w -> w.cost().total())).orElseThrow();
     }
 
     static String[] copy(String[] a) { return Arrays.copyOf(a, a.length); }

@@ -105,16 +105,16 @@ final class PinPlan {
     List<Meal> staples(Slot slot) { return slot == Slot.BREAKFAST ? breakfasts : lunches; }
 
     /** Pinned meals the week never cooks. Only happens to a lunch, when leftovers cover every day it's on. */
-    List<Meal> missingFrom(Plan p) {
+    List<Meal> missingFrom(List<Cooked> cooked) {
         List<Meal> out = new ArrayList<>(placed.values());
-        for (Cooked c : p.cooked()) out.removeIf(m -> m.id().equals(c.recipeId()));
+        for (Cooked c : cooked) out.removeIf(m -> m.id().equals(c.recipeId()));
         return out;
     }
 
     /** What to tell the person about the finished week. */
     List<String> noticesFor(Plan p, double budget) {
         List<String> out = new ArrayList<>(notices);
-        for (Meal m : missingFrom(p)) out.add("Leftovers cover every lunch this week, so you won't need " + m.name() + ".");
+        for (Meal m : missingFrom(p.cooked())) out.add("Leftovers cover every lunch this week, so you won't need " + m.name() + ".");
         if (!isEmpty() && p.total() > budget) {
             out.add(String.format(Locale.US, "$%.2f over budget with ", p.total() - budget) + names() + " pinned.");
         }
