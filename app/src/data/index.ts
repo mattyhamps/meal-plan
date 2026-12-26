@@ -20,6 +20,13 @@ export const data: Data = {
 export const blends: Record<string, Blend> = Object.fromEntries((blendList as Blend[]).map(b => [b.id, b]));
 export const meta: { store: { name?: string; address?: string }; asOf: string } = info;
 
+/** Store prices drift, so after this many days the app says the totals may be off. */
+const PRICES_GOOD_FOR_DAYS = 45;
+const checked = new Date(`${meta.asOf}T12:00:00`); // noon, so the date is the same in every US time zone
+/** When the prices were checked, like "November 19". */
+export const pricesChecked = checked.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+export const pricesAreOld = () => Date.now() - checked.getTime() > PRICES_GOOD_FOR_DAYS * 24 * 60 * 60 * 1000;
+
 // Starting budgets, set a bit above the cheapest week the planner can find for each household size
 // when you're buying everything except pantry basics.
 export const suggestedBudget: Record<number, number> = { 1: 90, 2: 115, 3: 140, 4: 175 };

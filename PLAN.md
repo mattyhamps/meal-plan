@@ -135,7 +135,7 @@ tests pass without updating them. That means the new code paths make no extra ra
 Prices in `data-source/prices_havertown.txt` were checked on 2026-11-19. The goal is one command that re-checks them and
 produces a reviewable change.
 
-- [ ] **3.1 Investigate and propose (no code merged yet).**
+- [x] **3.1 Investigate and propose (no code merged yet).**
   - First read acmemarkets.com's terms of use and robots.txt. If automated price checks aren't allowed, **stop and tell
     Matthew**, and propose the manual fallback below instead.
   - Find out how a product's current price for store 773 (Havertown) can be read: page structure, whether the store is
@@ -144,8 +144,10 @@ produces a reviewable change.
   - Write the proposal as a comment on issue #6: the approach, the Java libraries it would need (e.g. Playwright for Java,
     if pages need a browser), how fast it would go (slowly; a few seconds between requests), and what can break.
     **Wait for Matthew's OK before 3.2.**
+  - **Result:** ACME's terms rule out automated price checks. The options are in a comment on issue #6.
 
-- [ ] **3.2 Build the price refresh tool** (after approval)
+- [ ] **3.2 Build the price refresh tool** (waiting for Matthew to pick an option on issue #6; the steps below assumed
+  automation was allowed)
   - `com.hampel.mealplan.databuild.PriceRefresh`, run by hand with one command. It re-checks each product, updates
     `prices_havertown.txt`, sets the new "prices as of" date, and runs the data builder from task 1.1.
   - Write a report (`data-source/price-report.md`): price changes with the biggest moves first, products not found, and
@@ -154,7 +156,7 @@ produces a reviewable change.
   - **Manual fallback** if automation isn't allowed or doesn't work: the tool prints a checklist of products to look up,
     and reads back a simple CSV Matthew fills in.
 
-- [ ] **3.3 Show price freshness in the app.**
+- [x] **3.3 Show price freshness in the app.**
   - The Week screen already shows "checked <date>". If prices are more than 45 days old, also show a gentle note on the
     Groceries screen that totals may be off.
 

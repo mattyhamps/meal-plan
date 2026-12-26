@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { App } from '../state';
 import { DAYS, Settings, Slot, SLOTS } from '../types';
-import { data, meta, suggestedBudget } from '../data';
+import { data, meta, pricesChecked, suggestedBudget } from '../data';
 import { mealIndex } from '../format';
 import { MealPicker, PinDay } from '../pins';
 import { Button, C, Card, Chip, H1, H2, P, Small } from '../ui';
@@ -43,7 +43,7 @@ export function WeekSetup({ app, onDone }: { app: App; onDone: () => void }) {
       <View>
         <H1>{app.saved.setupDone ? 'Your week' : 'Plan a week'}</H1>
         <Small style={{ marginTop: 4 }}>
-          Prices from {meta.store.name ?? 'ACME'} ({meta.store.address}), checked {meta.asOf}.
+          Prices from {meta.store.name ?? 'ACME'} ({meta.store.address}), checked {pricesChecked}.
         </Small>
       </View>
 
