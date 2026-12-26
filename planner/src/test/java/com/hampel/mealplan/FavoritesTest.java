@@ -35,7 +35,7 @@ class FavoritesTest {
     private int timesPlanned(Set<String> dinners, Set<String> favorites) {
         int times = 0;
         for (int seed = 1; seed <= SEEDS; seed++) {
-            Generated g = generator.generate(week, Set.of(), seed, favorites);
+            Generated g = generator.generate(week, Set.of(), seed, favorites, List.of());
             assertTrue(g.plan().total() <= week.budget(), "over budget with seed " + seed);
             List<String> planned = Arrays.stream(g.choices().dinner()).filter(Objects::nonNull).toList();
             for (String id : planned) {
@@ -60,7 +60,7 @@ class FavoritesTest {
 
     @Test
     void swapsOfferFavoritesFirst() {
-        Choices choices = generator.generate(week, Set.of(), 7, Set.of()).choices();
+        Choices choices = generator.generate(week, Set.of(), 7, Set.of(), List.of()).choices();
         Swaps swaps = new Swaps(planner, generator);
         // take favorites from what's offered anyway, so they're known to fit
         List<String> fit = new ArrayList<>();

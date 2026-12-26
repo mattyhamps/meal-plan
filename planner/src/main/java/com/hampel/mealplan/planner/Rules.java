@@ -77,6 +77,8 @@ public final class Rules {
      * It only counts for weeks within the budget, so a favorite is never a reason to go over.
      */
     public static final double FAVORITE_BONUS = 6;
+    /** Leaving out a pinned meal is worse than anything else a week can do. */
+    public static final double MISSING_PIN_PENALTY = 1000;
     /** At most this many of the swap suggestions are favorites, so there's always something else to see. */
     public static final int FAVORITE_SWAPS = 2;
     /** Penalty per dinner portion with no lunch to go to. */

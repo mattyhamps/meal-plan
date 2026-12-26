@@ -42,7 +42,8 @@ public final class PlanTypes {
                        List<FreezeNote> freezeNotes, List<CookAhead> cookAhead, Map<String, String> subs,
                        double total, double usedValue, int unusedPortions) {}
 
-    public record Generated(Choices choices, Plan plan) {}
+    /** @param notices things to tell the person about their pinned meals; usually empty */
+    public record Generated(Choices choices, Plan plan, List<String> notices) {}
 
     public record SwapOption(String recipeId, double total, double delta) {}
 

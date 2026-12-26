@@ -5,6 +5,7 @@ import com.hampel.mealplan.data.Json;
 import com.hampel.mealplan.model.Choices;
 import com.hampel.mealplan.model.Ing;
 import com.hampel.mealplan.model.Meal;
+import com.hampel.mealplan.model.Pin;
 import com.hampel.mealplan.model.PlanTypes.CookAhead;
 import com.hampel.mealplan.model.PlanTypes.Cooked;
 import com.hampel.mealplan.model.PlanTypes.DayPlan;
@@ -80,6 +81,11 @@ public final class PlanJson {
 
     /** A set of ids or price keys; empty if the field is missing. */
     static Set<String> ids(Object v) { return new HashSet<>(list(v, PlanJson::str)); }
+
+    /** Meals the next week has to include; none if the field is missing. */
+    static List<Pin> pins(Object v) {
+        return list(v, o -> new Pin(str(map(o).get("recipeId")), integerOrNull(map(o).get("day"))));
+    }
 
     /** The recipes and prices, from the text of the two data files. */
     public static Catalog catalog(String mealsJson, String pricesJson) {

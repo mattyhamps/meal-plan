@@ -107,7 +107,7 @@ tests pass without updating them. That means the new code paths make no extra ra
   - **Tests:** across 50 seeds, a favorited dinner shows up clearly more often than without favoriting; plans still respect
     the budget and the max-two-same-protein rule; golden tests unchanged.
 
-- [ ] **2.2 Planner: pins** (#4)
+- [x] **2.2 Planner: pins** (#4)
   - `generate` takes optional `pins: [{ "recipeId": "...", "day": 0-6 or null }]`.
   - Pinned meals are placed first: on their day if given, otherwise on the best free day for that slot. A pinned breakfast
     or lunch becomes that week's staple for the slot. `Generator.improve` never changes a pinned slot.
