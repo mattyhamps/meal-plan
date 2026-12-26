@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { App } from '../state';
-import { amountText, capital, formatQty, ingredientText, listText, mealIndex, pieceHint, totalMinutes } from '../format';
+import { amountText, capital, formatQty, ingredientText, listText, mealIndex, pieceHint, startEarly, timeText, totalMinutes } from '../format';
 import { CookAhead, DAYS, FreezeNote, Plan, Slot, SwapOption } from '../types';
 import { planner } from '../planner';
 import { Heart } from '../pins';
@@ -51,11 +51,12 @@ export function PlanScreen({ app, openRecipe, goSetup }: {
   useEffect(() => {
     if (!swapFor || !saved.choices) return;
     let live = true;
-    planner.swaps(s, saved.choices, saved.have, swapFor.day, swapFor.slot, swapSeed, swapFavorites, saved.priceFixes)
+    planner.swaps(s, saved.choices, saved.have, swapFor.day, swapFor.slot, swapSeed, swapFavorites, saved.priceFixes,
+      saved.ruledOut)
       .then(list => { if (live) setFetched({ key: optionsKey, list }); })
       .catch(() => { if (live) setFetched({ key: optionsKey, list: [] }); });
     return () => { live = false; };
-  }, [optionsKey, swapFor, saved.choices, s, saved.have, swapSeed, swapFavorites, saved.priceFixes]);
+  }, [optionsKey, swapFor, saved.choices, s, saved.have, swapSeed, swapFavorites, saved.priceFixes, saved.ruledOut]);
 
   if (app.busy && !saved.choices) {
     return <View style={{ padding: 20, gap: 12 }}><H1>Planning your week…</H1><Small>Trying a few hundred weeks to fit your budget.</Small></View>;
@@ -92,7 +93,7 @@ export function PlanScreen({ app, openRecipe, goSetup }: {
       <Pressable style={{ flex: 1 }} onPress={() => openRecipe(id, servings)} accessibilityRole="button"
         accessibilityLabel={`Open recipe for ${name(id)}`}>
         <Text style={st.meal}>{name(id)}</Text>
-        {detail ? <Small>{detail}</Small> : null}
+        {detail || startEarly(ix()[id]) ? <Small>{[detail, startEarly(ix()[id])].filter(Boolean).join(' · ')}</Small> : null}
       </Pressable>
       {canSwap ? (
         <Pressable onPress={() => { newOptions(); setSwapFor({ day, slot }); }} style={st.swapBtn}
@@ -210,7 +211,7 @@ export function PlanScreen({ app, openRecipe, goSetup }: {
                   onPress={() => { app.swap(swapFor!.day, swapFor!.slot, o.recipeId); setSwapFor(null); }}>
                   <View style={{ flex: 1 }}>
                     <Text style={st.meal}>{m.name}</Text>
-                    <Small>{totalMinutes(m) ? `${totalMinutes(m)} min` : ''}{m.easy ? ' · easy' : ''}</Small>
+                    <Small>{totalMinutes(m) ? timeText(totalMinutes(m)) : ''}{startEarly(m) ? ` · ${startEarly(m)}` : ''}{m.easy ? ' · easy' : ''}</Small>
                   </View>
                   <Text style={{ fontWeight: '700', color: o.delta > 0.005 ? C.red : C.green }}>
                     {Math.abs(o.delta) < 0.01 ? 'same' : (o.delta > 0 ? '+' : '−') + money(Math.abs(o.delta))}
@@ -233,7 +234,7 @@ export function PlanScreen({ app, openRecipe, goSetup }: {
 // ---------- prep ahead: homemade blends, pastes and sauces for the week ----------
 type PrepItem = { id: string; name: string; kind: string; tbsp: number; meals: string[]; mult: number };
 
-function prepList(plan: Plan): PrepItem[] {
+export function prepList(plan: Plan): PrepItem[] {
   const byName = new Map(Object.values(blends).map(b => [b.name.toLowerCase(), b]));
   const out = new Map<string, PrepItem>();
   for (const c of plan.cooked) {

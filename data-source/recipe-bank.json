@@ -36,19 +36,19 @@
     },
     {
      "item": "ponzu sauce",
-     "qty": 12,
-     "unit": "ml",
+     "qty": 2.5,
+     "unit": "tsp",
      "priceKey": "ponzu"
     },
     {
      "item": "sweet soy glaze",
-     "qty": 4,
+     "qty": 2.5,
      "unit": "tbsp",
      "priceKey": "sweet soy glaze"
     },
     {
      "item": "rice wine vinegar",
-     "qty": 5,
+     "qty": 2.5,
      "unit": "tsp",
      "priceKey": "rice vinegar"
     },
@@ -100,8 +100,8 @@
     "ponzu-sauce"
    ],
    "steps": [
-    "Simmer rice with 3/4 cup water and salt, covered, 15-18 min.",
-    "Slice scallions (keep whites and greens apart). Stir together chili sauce, ponzu, half the vinegar, 2 1/2 tbsp sweet soy glaze and the sugar.",
+    "Simmer rice with {3/4 cup} water and salt, covered, 15-18 min.",
+    "Slice scallions (keep whites and greens apart). Stir together chili sauce, ponzu, vinegar, sweet soy glaze and sugar.",
     "Soften scallion whites in oil. Add pork and garlic powder, press flat and brown 3-4 min, then break up and cook through. Stir in the sauce for 1 min.",
     "Add cabbage mix and cook 2-3 min. Fluff rice with butter, top with the stir-fry, scallion greens and crispy onions."
    ],
@@ -210,9 +210,9 @@
    "blends": [],
    "steps": [
     "Heat oven to 425°F. Mince scallion whites and ginger; slice greens.",
-    "Mix mayo, sour cream, honey, 2 tsp soy sauce and sriracha to taste for the sauce.",
-    "Simmer rice with 3/4 cup water and salt, covered, 15-18 min.",
-    "Combine beef, panko, scallion whites, ginger, remaining soy sauce, 3/4 tsp salt and pepper; roll 10-12 meatballs.",
+    "Mix mayo, sour cream, honey, {2 tsp} soy sauce and sriracha to taste for the sauce.",
+    "Simmer rice with {3/4 cup} water and salt, covered, 15-18 min.",
+    "Combine beef, panko, scallion whites, ginger, remaining soy sauce, {3/4 tsp} salt and pepper; roll {10-12} meatballs.",
     "Roast meatballs and oiled green beans on one sheet, 14-16 min.",
     "Toss meatballs in the sauce; serve over rice with beans and scallion greens."
    ],
@@ -299,8 +299,8 @@
     },
     {
      "item": "ponzu sauce",
-     "qty": 6,
-     "unit": "ml",
+     "qty": 1.25,
+     "unit": "tsp",
      "priceKey": "ponzu"
     },
     {
@@ -317,7 +317,7 @@
     },
     {
      "item": "sweet soy glaze",
-     "qty": 4,
+     "qty": 2.5,
      "unit": "tbsp",
      "priceKey": "sweet soy glaze"
     }
@@ -351,10 +351,10 @@
    ],
    "steps": [
     "Heat oven to 425°F. Mince ginger and garlic, slice cucumber, chop cilantro, zest and quarter lime.",
-    "Cook half the ginger in butter, add rice, 3/4 cup water and salt; simmer covered 15-18 min.",
-    "Mix turkey, panko, ponzu, garlic, remaining ginger, 3/4 tsp salt and pepper; form 10-12 meatballs and roast 14-16 min.",
+    "Cook half the ginger in butter, add rice, {3/4 cup} water and salt; simmer covered 15-18 min.",
+    "Mix turkey, panko, ponzu, garlic, remaining ginger, {3/4 tsp} salt and pepper; form {10-12} meatballs and roast on an oiled sheet, 14-16 min.",
     "Toss cucumber, carrots, half the cilantro and lime juice/zest. Mix mayo with lime juice and half the chili sauce.",
-    "Stir 2 1/2 tbsp sweet soy glaze, sugar and remaining chili sauce; toss the hot meatballs in it.",
+    "Stir the sweet soy glaze, sugar and remaining chili sauce; toss the hot meatballs in it.",
     "Serve meatballs over rice with the salad, chili-lime mayo and cilantro."
    ],
    "id": "banh-mi-style-turkey-meatball-bowls",
@@ -466,10 +466,10 @@
     "smoky-red-pepper-crema"
    ],
    "steps": [
-    "Simmer rice with 3/4 cup water and salt, covered, 15-18 min.",
-    "Slice onion (mince 2 tbsp), drain and chop pineapple (keep the juice), chop cilantro, zest and quarter lime, slice pepper.",
+    "Simmer rice with {3/4 cup} water and salt, covered, 15-18 min.",
+    "Slice onion (mince {2 tbsp}), drain and chop pineapple (keep the juice), chop cilantro, zest and quarter lime, slice pepper.",
     "Mix minced onion, pineapple, half the cilantro and lime juice for salsa.",
-    "Cook sliced onion and pepper with half the spice blend until browned, 7-9 min; set aside.",
+    "Cook sliced onion and pepper in oil with half the spice blend until browned, 7-9 min; set aside.",
     "Brown turkey, then stir in Tex-Mex paste, remaining spice blend and pineapple juice; simmer 2-3 min.",
     "Fluff rice with lime zest, cilantro and butter. Top with turkey, veggies, salsa and crema."
    ],
@@ -668,7 +668,7 @@
    ],
    "blends": [],
    "steps": [
-    "Simmer rice with 1 1/4 cups water and salt, covered, 15-18 min.",
+    "Simmer rice with {1 1/4 cups} water and salt, covered, 15-18 min.",
     "Slice scallions (whites apart), shave carrots into ribbons, slice zucchini into half-moons, mince ginger and garlic.",
     "Pickle scallion whites in vinegar with a pinch of salt. Whisk sesame oil, half the soy sauce, the sugar and sriracha to taste.",
     "Cook carrots 3-4 min, then zucchini until browned; set aside.",
@@ -775,10 +775,10 @@
     "beef-stock-concentrate"
    ],
    "steps": [
-    "Heat oven to 425°F. Dice potatoes, slice half the shallot and mince the rest, halve sprouts. Boil potatoes until tender, 15-20 min; save 1/2 cup water.",
-    "Mix beef, panko, minced shallot, half the garlic powder and 1 tbsp water with salt and pepper; shape two 1-inch-tall loaves.",
+    "Heat oven to 425°F. Dice potatoes, slice half the shallot and mince the rest, halve sprouts. Boil potatoes until tender, 15-20 min; save {1/2 cup} water.",
+    "Mix beef, panko, minced shallot, half the garlic powder and {1 tbsp} water with salt and pepper; shape {2} small loaves, 1 inch tall.",
     "Roast loaves and oiled sprouts on one sheet, 15-20 min.",
-    "Soften chopped thyme and sliced shallot, add stock concentrate and 1/4 cup water, simmer 2-3 min, then stir in half the sour cream and 1 tbsp butter.",
+    "Soften chopped thyme and sliced shallot, add stock concentrate and {1/4 cup} water, simmer 2-3 min, then stir in half the sour cream and {1 tbsp} butter.",
     "Mash potatoes with remaining sour cream, garlic powder and butter, loosening with cooking water.",
     "Plate and spoon the sauce over the meatloaves."
    ],
@@ -904,9 +904,9 @@
    "steps": [
     "Heat oven to 425°F. Slice a quarter of the onion and dice the rest; halve and seed peppers; mince garlic.",
     "Quick-pickle sliced onion with juice of half the lime, the sugar and salt (microwave 30 sec).",
-    "Simmer rice with 3/4 cup water and salt, covered, 15-18 min.",
+    "Simmer rice with {3/4 cup} water and salt, covered, 15-18 min.",
     "Oil the pepper halves and roast cut side down, 15-18 min.",
-    "Soften diced onion, then brown turkey with garlic and spice blend. Stir in tomato paste, stock concentrates and 1/3 cup water; simmer 1-2 min. Fold in buttered rice.",
+    "Soften diced onion, then brown turkey with garlic and spice blend. Stir in tomato paste, stock concentrates and {1/3 cup} water; simmer 1-2 min. Fold in buttered rice.",
     "Stuff peppers, nestle into the pan with leftover filling, top with cheese and bake 3-4 min. Serve with pickled onion and crema."
    ],
    "id": "tex-mex-turkey-stuffed-peppers",
@@ -1019,11 +1019,11 @@
    ],
    "steps": [
     "Zest and quarter lemon, cut zucchini into quarter-moons, slice onion, mince garlic.",
-    "Simmer rice with 3/4 cup water and salt, covered, 15-18 min.",
+    "Simmer rice with {3/4 cup} water and salt, covered, 15-18 min.",
     "Stir sour cream with lemon juice, zest and salt, thinning with water to drizzle.",
-    "Brown zucchini 2-3 min; set aside.",
+    "Brown zucchini in oil, 2-3 min; set aside.",
     "Brown turkey with onion and spice blend, add garlic and zucchini, then chickpeas with their liquid and stock concentrates. Reduce by half, 2-3 min, and finish with lemon juice.",
-    "Serve over rice with the lemon crema."
+    "Fluff the rice with butter and serve the tagine over it with the lemon crema."
    ],
    "id": "spiced-turkey-chickpea-tagine",
    "source": "HelloFresh",
@@ -1153,10 +1153,10 @@
     "veggie-stock-concentrate"
    ],
    "steps": [
-    "Slice shallot (mince 2 tbsp), mince garlic, chop pistachios, slice cucumber, halve tomatoes, zest and quarter lemon.",
-    "Cook minced shallot, half the garlic, half the pistachios and half the spice blend in 1 tbsp butter for 1 min. Add rice, stock concentrate and 3/4 cup water; simmer covered 15-18 min.",
+    "Slice shallot (mince {2 tbsp}), mince garlic, chop pistachios, slice cucumber, halve tomatoes, zest and quarter lemon.",
+    "Cook minced shallot, half the garlic, half the pistachios and half the spice blend in {1 tbsp} butter for 1 min. Add rice, stock concentrate and {3/4 cup} water; simmer covered 15-18 min.",
     "Toss cucumber, tomatoes and sliced shallot with olive oil, lemon, salt and pepper. Mix sour cream with the rest of the garlic, thinned with water.",
-    "Slice the cheese into four pieces and coat with remaining spice blend.",
+    "Slice the cheese into {4} pieces and coat with remaining spice blend.",
     "Sear cheese in oil until golden, 1-2 min per side.",
     "Fluff rice with butter, top with salad and cheese, drizzle with garlic sauce and hot sauce, finish with pistachios."
    ],
@@ -1200,7 +1200,7 @@
     },
     {
      "item": "marinara sauce",
-     "qty": 7,
+     "qty": 3.5,
      "unit": "oz",
      "priceKey": "marinara"
     },
@@ -1252,9 +1252,9 @@
     "mushroom-stock-concentrate"
    ],
    "steps": [
-    "Boil a pot of salted water. Halve larger tomatoes. Season ricotta with 1 tsp olive oil, salt and pepper.",
-    "Soften tomatoes in olive oil with half the Italian seasoning, 2-3 min. Stir in stock concentrate, cream cheese, half the marinara and 1/4 cup water; simmer until thick, 1-3 min.",
-    "Cook ravioli 3-4 min; save 1/4 cup pasta water.",
+    "Boil a pot of salted water. Halve larger tomatoes. Season ricotta with {1 tsp} olive oil, salt and pepper.",
+    "Soften tomatoes in olive oil with half the Italian seasoning, 2-3 min. Stir in stock concentrate, cream cheese, marinara and {1/4 cup} water; simmer until thick, 1-3 min.",
+    "Cook ravioli 3-4 min; save {1/4 cup} pasta water.",
     "Toss ravioli and butter in the sauce, loosening with pasta water. Top with ricotta."
    ],
    "id": "mushroom-ravioli-in-a-tomato-cream-sauce",
@@ -1380,9 +1380,9 @@
     "chicken-stock-concentrate"
    ],
    "steps": [
-    "Boil 3/4 cup water with stock concentrate, half the spice blend and the turmeric. Add rice and salt; simmer covered 15-18 min.",
+    "Boil {3/4 cup} water with stock concentrate, half the spice blend and the turmeric. Add rice and salt; simmer covered 15-18 min.",
     "Slice pepper, dice tomato, slice scallions, zest and quarter lime.",
-    "Cook pepper 2-3 min. Add chicken seasoned with remaining spice blend; cook 4-6 min. Stir in Tex-Mex paste and 1/4 cup water until thick, then 1 tbsp butter.",
+    "Cook pepper 2-3 min. Add chicken seasoned with remaining spice blend; cook 4-6 min. Stir in Tex-Mex paste and {1/4 cup} water until thick, then {1 tbsp} butter.",
     "Mix tomato, scallions and lime for salsa; mix sour cream with lime zest and juice.",
     "Fluff rice with butter, top with chicken, salsa, lime sour cream and hot sauce."
    ],
@@ -1487,7 +1487,7 @@
    ],
    "blends": [],
    "steps": [
-    "Heat oven to 425°F. Cut carrots into fry-shaped sticks. Mix panko, garlic powder, 1 tsp salt and pepper.",
+    "Heat oven to 425°F. Cut carrots into fry-shaped sticks. Mix panko, garlic powder, {1 tsp} salt and pepper.",
     "Roast oiled carrots 15-20 min.",
     "Pound chicken to 1/2 inch, season, brush with sour cream and press into the panko mix.",
     "Shallow-fry in 1/3 inch of oil until golden and cooked through, 3-5 min per side (or air fry at 390°F, 6 min per side).",
@@ -1593,7 +1593,7 @@
    "blends": [],
    "steps": [
     "Dice the pear and quarter the lemon.",
-    "Melt butter, add pear, cinnamon, brown sugar, half the maple syrup, 1/4 cup water, a squeeze of lemon and salt. Simmer until soft, 10-12 min, then mash until chunky.",
+    "Melt butter, add pear, cinnamon, brown sugar, half the maple syrup, {1/4 cup} water, a squeeze of lemon and salt. Simmer until soft, 10-12 min, then mash until chunky.",
     "Whisk yogurt, crème fraîche and remaining maple syrup; top with almonds and cranberries.",
     "Toast waffles and spoon the compote over them. Serve the parfaits alongside."
    ],
@@ -1847,10 +1847,10 @@
     "chicken-stock-concentrate"
    ],
    "steps": [
-    "Bloom turmeric in 1 tbsp butter, then add rice, 3/4 cup water, stock concentrate and salt; simmer covered 15-18 min.",
-    "Soften 2 tbsp butter. Quarter lemon, slice scallions (whites apart), dice tomato.",
+    "Bloom turmeric in {1 tbsp} butter, then add rice, {3/4 cup} water, stock concentrate and salt; simmer covered 15-18 min.",
+    "Soften {2 tbsp} butter. Quarter lemon, slice scallions (whites apart), dice tomato.",
     "Stir sour cream, mayo, garlic powder and lemon juice into a white sauce, thinning with water.",
-    "Season chicken with the shawarma blend; cook with scallion whites 4-6 min.",
+    "Season chicken with the shawarma blend; cook in oil with scallion whites, 4-6 min.",
     "Warm pitas, butter them and cut into wedges.",
     "Fluff rice with half the scallion greens. Top with chicken and tomato, drizzle with white sauce and hot sauce. Serve with pita."
    ],
@@ -2047,7 +2047,7 @@
     "Roast potatoes and carrots with olive oil, 20-25 min.",
     "Brown mushrooms in olive oil and butter, 5-7 min; set aside.",
     "Season steak and sear to your liking, 4-7 min per side. Let it rest.",
-    "In the same pan, cook garlic and scallion whites in butter, add stock concentrate and 1/4 cup water, then mushrooms and steak juices. Off heat, stir in sour cream.",
+    "In the same pan, cook garlic and scallion whites in butter, add stock concentrate and {1/4 cup} water, then mushrooms and steak juices. Off heat, stir in sour cream.",
     "Slice steak against the grain and serve with veggies and sauce."
    ],
    "id": "steak-with-mushroom-cream-sauce",
@@ -2106,7 +2106,7 @@
     },
     {
      "item": "Mexican spice blend",
-     "qty": 0.5,
+     "qty": 0.25,
      "unit": "tbsp",
      "priceKey": "blend:mexican spice blend"
     },
@@ -2136,7 +2136,7 @@
    ],
    "steps": [
     "Slice scallions (whites apart) and crush the chips.",
-    "Whisk part of the sour cream with 1 tsp water, then the eggs, scallion whites, half the spice blend, salt and pepper.",
+    "Whisk part of the sour cream with {1 tsp} water, then the eggs, scallion whites, the spice blend, salt and pepper.",
     "Microwave covered, stirring halfway, until just set, 1-2 min. Stir in half the cheese.",
     "Warm tortillas, fill with the rest of the cheese, then eggs, chips and drained pico.",
     "Top with scallion greens, the remaining sour cream and hot sauce."
@@ -2318,11 +2318,11 @@
     "fry-seasoning"
    ],
    "steps": [
-    "Heat oven to 425°F. Soften 4 tbsp butter. Cut potatoes into wedges and carrots on a diagonal.",
+    "Heat oven to 425°F. Soften {4 tbsp} butter. Cut potatoes into wedges and carrots on a diagonal.",
     "Roast potatoes tossed with oil and fry seasoning beside oiled carrots, 20-25 min.",
     "Cook garlic and thyme in oil 1-2 min, then mash into the softened butter with the Worcestershire and pepper.",
-    "Sear steak 3-6 min per side, basting with 1 tbsp of the herb butter at the end. Let it rest.",
-    "Warm peas in 1 tbsp butter, then stir in roasted carrots and honey.",
+    "Sear steak 3-6 min per side, basting with {1 tbsp} of the herb butter at the end. Let it rest.",
+    "Warm peas in {1 tbsp} butter, then stir in roasted carrots and honey.",
     "Slice steak and top with more herb butter."
    ],
    "id": "sizzling-garlic-herb-butter-steak",
@@ -2413,11 +2413,11 @@
     "chicken-stock-concentrate"
    ],
    "steps": [
-    "Simmer 4 cups water with the stock concentrates. Mince shallot, zest and quarter lemon.",
-    "Brown sausage, broken up, 5-7 min; lift out and keep the fat in the pan.",
-    "Soften shallot in 1 tbsp butter.",
+    "Simmer {4 cups} water with the stock concentrates. Mince shallot, zest and quarter lemon.",
+    "Brown sausage in olive oil, broken up, 5-7 min; lift out and keep the fat in the pan.",
+    "Soften shallot in {1 tbsp} butter.",
     "Add rice and 1/2 cup stock, stirring until absorbed. Keep adding stock 1/2 cup at a time until creamy and al dente, 25-30 min.",
-    "Stir in sausage, peas, half the Parmesan, 2 tbsp butter and lemon juice. Top with zest and the remaining Parmesan."
+    "Stir in sausage, peas, half the Parmesan, {2 tbsp} butter and lemon juice. Top with zest and the remaining Parmesan."
    ],
    "id": "pork-sausage-pea-risotto",
    "source": "HelloFresh",
@@ -2614,10 +2614,10 @@
     "sweet-smoky-bbq-seasoning"
    ],
    "steps": [
-    "Peel and dice sweet potatoes; boil until tender, 15-20 min. Mash with sour cream and 1/2 tbsp butter.",
-    "Soften 2 tbsp butter and stir in honey and a pinch of salt.",
+    "Peel and dice sweet potatoes; boil until tender, 15-20 min. Mash with sour cream and {1/2 tbsp} butter.",
+    "Soften {2 tbsp} butter and stir in honey and a pinch of salt.",
     "Pat pork dry, season and rub with BBQ seasoning. Sear 4-6 min per side.",
-    "Steam green beans, then toss with lemon zest and juice and 1/2 tbsp butter.",
+    "Steam green beans, then toss with lemon zest and juice and {1/2 tbsp} butter.",
     "Serve pork on the mash topped with honey butter and chili flakes."
    ],
    "id": "honey-butter-bbq-pork-chops",
@@ -2788,7 +2788,7 @@
    ],
    "steps": [
     "Toast buns. Slice and salt the tomato. Slice chicken into strips.",
-    "Toss chicken with half the spice blend, olive oil, salt and pepper, top with cheese and microwave covered until melted, 1-2 min.",
+    "Toss chicken with the spice blend, olive oil, salt and pepper, top with cheese and microwave covered until melted, 1-2 min.",
     "Stir guacamole into mayo and spread on the buns.",
     "Fill with cheesy chicken and tomato."
    ],
@@ -2893,8 +2893,8 @@
    "steps": [
     "Boil salted water. Slice mushrooms and scallions (whites apart).",
     "Brown mushrooms in olive oil, 5-7 min; set aside.",
-    "Cook pasta 9-11 min; save 1 cup pasta water.",
-    "Melt butter, soften scallion whites, stir in flour 1-2 min, then whisk in milk and 1/4 cup pasta water. Simmer 3-4 min.",
+    "Cook pasta 9-11 min; save {1 cup} pasta water.",
+    "Melt butter, soften scallion whites, stir in flour 1-2 min, then whisk in milk and {1/4 cup} pasta water. Simmer 3-4 min.",
     "Melt in cream cheese, then fold in mushrooms, pasta and garlic herb butter, loosening with pasta water.",
     "Top with Parmesan and scallion greens."
    ],
@@ -3012,8 +3012,8 @@
    ],
    "blends": [],
    "steps": [
-    "Mince garlic and cilantro, slice onion (mince 1 tsp), zest and quarter lime, slice jalapeño and green pepper.",
-    "Bloom most of the garlic in oil, add rice, 3/4 cup water and salt; simmer covered 15-18 min.",
+    "Mince garlic and cilantro, slice onion (mince {1 tsp}), zest and quarter lime, slice jalapeño and green pepper.",
+    "Bloom most of the garlic in oil, add rice, {3/4 cup} water and salt; simmer covered 15-18 min.",
     "Stir sour cream, cilantro, minced onion, olive oil, the reserved garlic, lime juice, a little jalapeño and a pinch of cumin; thin with water.",
     "Rub steak with the remaining cumin, salt and pepper; sear 3-6 min per side and rest.",
     "Char pepper and sliced onion, 6-8 min.",
@@ -3185,7 +3185,7 @@
     "Roast oiled potatoes 20-25 min.",
     "Season chicken and sear 3-5 min per side; rest.",
     "Roast oiled broccoli 12-15 min.",
-    "In the chicken pan, stir stock concentrate, 2 tbsp water, dill and mustard. Off heat, add sour cream and butter.",
+    "In the chicken pan, stir stock concentrate, {2 tbsp} water, dill and mustard. Off heat, add sour cream and butter.",
     "Slice chicken and drizzle with the sauce."
    ],
    "id": "creamy-dijon-dill-chicken",
@@ -3289,9 +3289,9 @@
     "umami-ginger-sauce"
    ],
    "steps": [
-    "Simmer rice with 1 1/4 cups water and salt, covered, 15-18 min.",
+    "Simmer rice with {1 1/4 cups} water and salt, covered, 15-18 min.",
     "Chop cilantro. Mix mayo with sriracha to taste.",
-    "Brown beef with salt 3-4 min, then add carrots, sweet soy glaze and ginger sauce until thick, 2-4 min.",
+    "Brown beef in oil with salt, 3-4 min, then add carrots, sweet soy glaze and ginger sauce until thick, 2-4 min.",
     "Fluff rice with butter. Top with beef, sriracha mayo, fried onions and cilantro."
    ],
    "id": "ginger-soy-beef-bowls",
@@ -3506,7 +3506,7 @@
     },
     {
      "item": "onion",
-     "qty": 1,
+     "qty": 0.5,
      "unit": "each",
      "priceKey": "onion"
     },
@@ -3560,11 +3560,11 @@
     "chicken-stock-concentrate"
    ],
    "steps": [
-    "Heat oven to 425°F. Finely dice carrots and celery, dice half the onion, mince garlic.",
+    "Heat oven to 425°F. Finely dice carrots and celery, dice the onion, mince garlic.",
     "Brown chicken in an ovenproof pan, 3-5 min; set aside.",
     "Soften carrots, celery and onion 5-7 min, then add garlic and half the thyme.",
-    "Melt in 2 tbsp butter, stir in flour 1 min, add 1 1/4 cups water and the stock concentrates and simmer until thick. Off heat, stir in cream cheese, then the chicken.",
-    "Split biscuits in half, lay over the filling, brush with melted butter and bake 12-15 min.",
+    "Melt in {2 tbsp} butter, stir in flour 1 min, add {1 1/4 cups} water and the stock concentrates and simmer until thick. Off heat, stir in cream cheese, then the chicken.",
+    "Split biscuits in half, lay over the filling, brush with melted butter, sprinkle with the rest of the thyme and bake 12-15 min.",
     "Let it cool 5 min before serving."
    ],
    "id": "homestyle-chicken-biscuit-pot-pie",
@@ -3611,7 +3611,7 @@
     },
     {
      "item": "scallions",
-     "qty": 2,
+     "qty": 1,
      "unit": "each",
      "priceKey": "scallions"
     },
@@ -3650,7 +3650,7 @@
    "swaps": [],
    "blends": [],
    "steps": [
-    "Slice half the scallions and the tomato.",
+    "Slice the scallions and tomato.",
     "Microwave each egg in its own bowl with scallions until set, 1-2 min, then top with cheese.",
     "Toast buns. Mix mayo with hot sauce.",
     "Spread guac on the tops and spicy mayo on the bottoms; fill with egg, tomato and a few chips."
@@ -3705,7 +3705,7 @@
     },
     {
      "item": "onion",
-     "qty": 1,
+     "qty": 0.5,
      "unit": "each",
      "priceKey": "onion"
     },
@@ -3762,10 +3762,10 @@
     "chicken-stock-concentrate"
    ],
    "steps": [
-    "Heat oven to 425°F. Mince half the thyme leaves, finely dice carrots and celery, dice half the onion, mince garlic.",
+    "Heat oven to 425°F. Mince half the thyme leaves, finely dice carrots and celery, dice the onion, mince garlic.",
     "Brown turkey in an ovenproof pan, 3-5 min; set aside.",
-    "Soften the veggies 5-7 min, then add garlic and most of the thyme (keep 1/2 tsp).",
-    "Melt in 2 tbsp butter, stir in flour 1 min, add 1 1/4 cups water and the stock concentrates and simmer until thick. Off heat, stir in cream cheese and turkey.",
+    "Soften the veggies 5-7 min, then add garlic and most of the thyme (keep {1/2 tsp}).",
+    "Melt in {2 tbsp} butter, stir in flour 1 min, add {1 1/4 cups} water and the stock concentrates and simmer until thick. Off heat, stir in cream cheese and turkey.",
     "Top with split biscuits, brush with melted butter, sprinkle the saved thyme and bake 12-15 min."
    ],
    "id": "homestyle-turkey-biscuit-pot-pie",
@@ -4024,7 +4024,7 @@
     "Cut pork into 4 chunks and press the rub all over.",
     "Sear in oil on Sauté High, 3-4 min per side, then set aside.",
     "Deglaze the pot with the broth or juice, scraping up the browned bits. Add liquid smoke if using.",
-    "Return pork, pour over about 1/2 cup BBQ sauce and pressure cook on High for 60 min. Natural release 10 min, then quick release.",
+    "Return pork, pour over about {1/2 cup} BBQ sauce and pressure cook on High for 60 min. Natural release 10 min, then quick release.",
     "Rest 5-10 min, shred and toss with more sauce. If it isn't fork-tender, cook 5 min more at a time."
    ],
    "id": "instant-pot-bbq-pulled-pork",
@@ -4109,7 +4109,7 @@
    "steps": [
     "Heat oven to 375°F and thaw the vegetables.",
     "Stir soup, sour cream, poultry seasoning and pepper, then fold in chicken and vegetables.",
-    "Unroll the dough, seal the seams and cut into 8 squares. Press each into a greased muffin cup.",
+    "Unroll the dough, seal the seams and cut into {8} squares. Press each into a greased muffin cup.",
     "Fill each with about 1/4 cup filling and bake 18-20 min until deep golden. Rest 5 min before lifting out."
    ],
    "id": "mini-chicken-pot-pies",
@@ -4228,9 +4228,9 @@
     }
    ],
    "steps": [
-    "Cook the rice. Stir rice vinegar with 2 tbsp sugar and 1/2 tsp salt and fold into the warm rice.",
+    "Rinse the rice, then simmer it with {2 1/2 cups} water and a pinch of salt, covered, 15-18 min. Stir rice vinegar with {2 tbsp} sugar and {1/2 tsp} salt and fold into the warm rice.",
     "Heat oven to 425°F. Top salmon with oil, garlic and salt and bake 11-14 min, then flake.",
-    "Simmer 1/2 cup water, soy sauce, 3 tbsp sugar and mirin until slightly thick.",
+    "Simmer {1/2 cup} water, soy sauce, {3 tbsp} sugar and mirin until slightly thick.",
     "Slice cucumber, avocado and nori.",
     "Build bowls of rice, salmon and vegetables, then finish with sauce and sesame seeds."
    ],
@@ -4261,7 +4261,7 @@
    ],
    "servings": 4,
    "prepMin": 10,
-   "cookMin": 240,
+   "cookMin": 0,
    "ingredients": [
     {
      "item": "boneless chicken breasts",
@@ -4316,6 +4316,12 @@
      "qty": 0.25,
      "unit": "oz",
      "priceKey": "parsley"
+    },
+    {
+     "item": "white rice",
+     "qty": 1,
+     "unit": "cup",
+     "priceKey": "white rice"
     }
    ],
    "pantry": [
@@ -4338,7 +4344,7 @@
    "steps": [
     "Season chicken with salt, pepper, paprika and onion powder and lay it in the slow cooker.",
     "Stir sour cream, soup, broth and garlic, then the mushrooms. Pour over the chicken.",
-    "Cook on High 4 hours or Low 6 hours. Top with parsley. Good over rice or egg noodles."
+    "Cook on High 4 hours or Low 6 hours. Near the end, simmer the rice with {1 1/2 cups} water and a pinch of salt, covered, 15-18 min. Serve the chicken over rice, topped with parsley."
    ],
    "id": "crockpot-cream-of-mushroom-chicken",
    "source": "Your Notion",
@@ -4356,7 +4362,8 @@
    "estCostPerServing": {
     "havertown": 3.09,
     "southStreet": 3.09
-   }
+   },
+   "inactiveMin": 240
   },
   {
    "name": "Pepperoni Pizza Braid",
@@ -4504,10 +4511,10 @@
    ],
    "steps": [
     "Whisk flour, baking soda and salt.",
-    "Cream 8 tbsp butter with the brown sugar, then beat in the egg, 1/3 cup maple syrup and both extracts.",
+    "Cream {8 tbsp} butter with the brown sugar, then beat in the egg, {1/3 cup} maple syrup and both extracts.",
     "Mix in the dry ingredients and pecans. Chill the dough at least 2 hours.",
     "Heat oven to 350°F. Roll 1 1/2-tbsp balls and bake 12-13 min. Cool on the sheet 5 min.",
-    "For the icing, melt 2 tbsp butter with 1/3 cup maple syrup, then whisk in powdered sugar and drizzle over cooled cookies."
+    "For the icing, melt {2 tbsp} butter with {1/3 cup} maple syrup, then whisk in powdered sugar and drizzle over cooled cookies."
    ],
    "id": "maple-brown-sugar-cookies",
    "verified": true,
@@ -4656,9 +4663,9 @@
     }
    ],
    "steps": [
-    "Whisk oil, juice of 1 lemon, 3 smashed garlic cloves, honey, cumin, paprika, cinnamon, ginger, oregano, 3/4 tsp turmeric and 1 1/2 tsp salt. Marinate the chicken at least 6 hours (up to 2 days).",
+    "Whisk oil, juice of half the lemons, most of the garlic (smashed), honey, cumin, paprika, cinnamon, ginger, oregano, {3/4 tsp} turmeric and {1 1/2 tsp} salt. Marinate the chicken at least 6 hours (up to 2 days).",
     "Grill or pan-sear the chicken until cooked through.",
-    "Boil 2 cups water with the bouillon, garlic powder and 1/4 tsp turmeric. Add rice and butter, cover and simmer 15 min, then rest 5 min. Finish with lemon juice.",
+    "Boil {2 cups} water with the bouillon, garlic powder and {1/4 tsp} turmeric. Add rice and butter, cover and simmer 15 min, then rest 5 min. Finish with lemon juice.",
     "Whisk yogurt, mayo, a little lemon juice, the remaining garlic (grated), parsley, salt and pepper, thinning with water.",
     "Serve chicken over the yellow rice with white sauce."
    ],
@@ -4797,8 +4804,8 @@
     }
    ],
    "steps": [
-    "Whisk flour, salt and yeast, then stir in 1 cup warm water to a sticky dough. Cover and refrigerate 8-24 hours.",
-    "Shape into a ball and set in an 8-inch pan coated with 1 tbsp olive oil. Cover and rise 2 hours.",
+    "Whisk flour, salt and yeast, then stir in {1 cup} warm water to a sticky dough. Cover and refrigerate 8-24 hours.",
+    "Shape into a ball and set in an 8-inch pan coated with {1 tbsp} olive oil. Cover and rise 2 hours.",
     "Heat oven to 450°F. Drizzle with the remaining oil, dimple deeply with your fingers and sprinkle herbs and flaky salt.",
     "Bake 22-25 min until golden and crisp."
    ],
@@ -4982,7 +4989,7 @@
     }
    ],
    "steps": [
-    "Stir oil, paprika, coriander, grated garlic and 1 tbsp lime zest. Coat chicken and marinate 1-12 hours.",
+    "Stir oil, paprika, coriander, grated garlic and {1 tbsp} lime zest. Coat chicken and marinate 1-12 hours.",
     "Thinly slice cucumber, salt it, drain 10 min, then squeeze dry. Fold into yogurt with lime juice and zest and season.",
     "Salt the chicken and sear in batches, 4-6 min per side, until caramelized and cooked through.",
     "Serve with tzatziki, herbs and a drizzle of olive oil."
@@ -5096,7 +5103,7 @@
    ],
    "steps": [
     "Cook pasta until al dente; save some pasta water.",
-    "Sauté garlic, onion and drained sun-dried tomatoes in 2 tbsp of the tomato oil, 1 min. Add salt, paprika, Italian seasoning and red pepper and cook 2 min.",
+    "Sauté garlic, onion and drained sun-dried tomatoes in {2 tbsp} of the tomato oil, 1 min. Add salt, paprika, Italian seasoning and red pepper and cook 2 min.",
     "Add half-and-half and stock and simmer, thinning with pasta water if needed.",
     "Off heat, toss with pasta and top with basil and Parmesan."
    ],
@@ -5204,9 +5211,9 @@
    ],
    "steps": [
     "Heat oven to 400°F. Press and cube the tofu.",
-    "Toss tofu with 3 tbsp cornstarch, the oil and 1 tbsp soy sauce. Bake on parchment 25-30 min, flipping halfway.",
-    "Cook the rice.",
-    "Simmer 1/2 cup soy sauce, brown sugar, vinegar, sesame oil, ginger and garlic 5 min. Whisk in 1 tbsp cornstarch mixed with 2 tbsp cold water and cook 2 min until thick.",
+    "Toss tofu with {3 tbsp} cornstarch, the oil and {1 tbsp} soy sauce. Bake on parchment 25-30 min, flipping halfway.",
+    "Simmer the rice with {1 1/2 cups} water and a pinch of salt, covered, 15-18 min.",
+    "Simmer {1/2 cup} soy sauce, brown sugar, vinegar, sesame oil, ginger and garlic 5 min. Whisk in {1 tbsp} cornstarch mixed with {2 tbsp} cold water and cook 2 min until thick.",
     "Toss tofu with half the sauce and serve over rice with scallions, sesame seeds and more sauce."
    ],
    "id": "teriyaki-tofu",
@@ -5295,9 +5302,9 @@
     }
    ],
    "steps": [
-    "Caramelize the sliced onions in 1 tbsp oil for about 30 min, starting on high and lowering the heat as they brown. Deglaze with the balsamic and set aside.",
-    "Cook mushrooms in 1 tbsp oil with a pinch of salt, 5 min, then wilt in the spinach.",
-    "Add half-and-half, bring to a boil, then simmer and melt in 2/3 cup Parmesan and 1/4 tsp salt. Return the onions.",
+    "Caramelize the sliced onions in {1 tbsp} oil for about 30 min, starting on high and lowering the heat as they brown. Deglaze with the balsamic and set aside.",
+    "Cook mushrooms in {1 tbsp} oil with a pinch of salt, 5 min, then wilt in the spinach.",
+    "Add half-and-half, bring to a boil, then simmer and melt in {2/3 cup} Parmesan and {1/4 tsp} salt. Return the onions.",
     "Cook pasta, drain and toss in the sauce. Serve with the remaining Parmesan."
    ],
    "id": "farfalle-with-spinach-mushrooms-caramelized-onions",
@@ -5395,6 +5402,12 @@
      "qty": 1,
      "unit": "tbsp",
      "priceKey": "sesame seeds"
+    },
+    {
+     "item": "white rice",
+     "qty": 1,
+     "unit": "cup",
+     "priceKey": "white rice"
     }
    ],
    "pantry": [
@@ -5406,9 +5419,9 @@
     }
    ],
    "steps": [
-    "Heat oven to 425°F. Mix beef, egg, panko, 1 tsp ginger, 1 tsp garlic and salt; roll about 18 balls and bake 13-18 min.",
-    "Warm soy sauce, 1/4 cup water, sherry, brown sugar and the remaining garlic and ginger until the sugar dissolves. Stir in cornstarch mixed with 1 tbsp water and simmer until glossy.",
-    "Toss meatballs in the glaze and top with scallions and sesame seeds. Serve over rice, or keep warm in a slow cooker as an appetizer."
+    "Heat oven to 425°F. Mix beef, egg, panko, {1 tsp} ginger, {1 tsp} garlic and salt; roll about {18} balls and bake 13-18 min.",
+    "Simmer the rice with {1 1/2 cups} water and a pinch of salt, covered, 15-18 min. Meanwhile, warm soy sauce, {1/4 cup} water, sherry, brown sugar and the remaining garlic and ginger until the sugar dissolves. Stir in cornstarch mixed with {1 tbsp} water and simmer until glossy.",
+    "Toss meatballs in the glaze and top with scallions and sesame seeds. Serve over the rice."
    ],
    "id": "teriyaki-meatballs",
    "source": "Your Notion",
@@ -5510,7 +5523,7 @@
    "steps": [
     "Heat oven to 375°F. Boil quartered potatoes and carrot chunks 10 min, drain and spread in a greased baking dish.",
     "Score the chicken skin, season and sear skin-side down in a cold nonstick pan brought to medium-high, 4-5 min, then 3-4 min on the other side.",
-    "Mix both mustards, maple syrup, 1 tbsp lemon juice, oil and rosemary.",
+    "Mix both mustards, maple syrup, {1 tbsp} lemon juice, oil and rosemary.",
     "Set chicken skin-up on the vegetables, spread with the glaze and bake 25-30 min to 165°F."
    ],
    "id": "maple-mustard-chicken-with-rosemary",
@@ -5650,9 +5663,9 @@
    "steps": [
     "Heat oven to 400°F and grease a deep 9x13 dish.",
     "Brown sausage, beef and onion; drain. Stir in garlic and tomato paste for 1 min.",
-    "Add crushed tomatoes, tomato sauce, 1/3 cup water, brown sugar, parsley, basil, salt and pepper; simmer 10-15 min.",
-    "Mix egg, ricotta, 1 1/4 cups Parmesan and pepper.",
-    "Layer 2 cups sauce, then 3 noodles, a third of the ricotta and 1 cup mozzarella; repeat twice. Top with the remaining sauce, mozzarella and Parmesan.",
+    "Add crushed tomatoes, tomato sauce, {1/3 cup} water, brown sugar, parsley, basil, salt and pepper; simmer 10-15 min.",
+    "Mix egg, ricotta, {1 1/4 cups} Parmesan and pepper.",
+    "Layer {2 cups} sauce, then 3 noodles, a third of the ricotta and {1 cup} mozzarella; repeat twice. Top with the remaining sauce, mozzarella and Parmesan.",
     "Bake covered 30 min, then uncovered 15-20 min. Rest 15 min before slicing. Halves easily into two 8-inch pans, one to freeze."
    ],
    "id": "lasagna",
@@ -5930,7 +5943,7 @@
    ],
    "steps": [
     "Blend the salsa verde with the avocado.",
-    "Dice potatoes and brown in oil over medium-high heat.",
+    "Dice the potatoes, season with salt and pepper, and brown in oil over medium-high heat.",
     "Add chorizo (casing removed) and one diced onion and cook until the chorizo is done, then add garlic for 1 min.",
     "Serve in warm tortillas with the other onion (diced raw), cilantro and avocado salsa verde."
    ],
@@ -6008,7 +6021,7 @@
    "pantry": [],
    "steps": [
     "Stir everything together except the water.",
-    "Add 2 tbsp water, then more 1 tbsp at a time until it's the thickness you like.",
+    "Add {2 tbsp} water, then more 1 tbsp at a time until it's the thickness you like.",
     "Rest 5 min before serving. Keeps 10 days in the fridge. Great on stir-fries, noodles, chicken or beef."
    ],
    "id": "peanut-sauce",
@@ -6253,8 +6266,8 @@
     }
    ],
    "steps": [
-    "Whisk the sauce: chili paste, paprika, 4 tbsp sesame oil, soy, vinegar, sugar, garlic, ginger, broth, red pepper flakes and 1 tbsp cornstarch mixed with 1 tbsp water. Cook the rice.",
-    "Toss the beef with 2 tbsp cornstarch, salt and pepper. Sear in 1 tbsp sesame oil over high heat, 2 min; set aside.",
+    "Whisk the sauce: chili paste, paprika, {4 tbsp} sesame oil, soy, vinegar, sugar, garlic, ginger, broth, red pepper flakes and {1 tbsp} cornstarch mixed with {1 tbsp} water. Simmer the rice with {2 1/4 cups} water and a pinch of salt, covered, 15-18 min.",
+    "Toss the beef with {2 tbsp} cornstarch, salt and pepper. Sear in {1 tbsp} sesame oil over high heat, 2 min; set aside.",
     "Stir-fry broccoli and peppers 2 min.",
     "Add the sauce, boil, then simmer 3 min until thick. Return the beef. Serve over rice with scallions. Use less chili paste for a milder version."
    ],
@@ -6355,9 +6368,9 @@
     "Instant Pot"
    ],
    "steps": [
-    "Mix soy sauce, garlic, sriracha, ginger, brown sugar and 1/2 cup water.",
+    "Mix soy sauce, garlic, sriracha, ginger, brown sugar and {1/2 cup} water.",
     "Put the meatballs in the pressure cooker, pour the sauce over and cook on High 5 min, then quick release.",
-    "On Sauté, bring to a boil and stir in the cornstarch mixed with 2 tbsp water until thick, 30-60 sec.",
+    "On Sauté, bring to a boil and stir in the cornstarch mixed with {2 tbsp} water until thick, 30-60 sec.",
     "Top with peanuts, scallions and sesame seeds."
    ],
    "id": "asian-meatballs",
@@ -6476,10 +6489,10 @@
     "Instant Pot or stovetop"
    ],
    "steps": [
-    "Cook the rice.",
+    "Simmer the rice with {2 1/4 cups} water and a pinch of salt, covered, 15-18 min.",
     "Stir curry paste with half the coconut milk on Sauté (or in a saucepan) until bubbly, 1-2 min.",
     "Add thinly sliced chicken, the rest of the coconut milk and broth. Pressure cook on High 4 min then quick release, or simmer covered 5 min.",
-    "Stir in fish sauce, sugar, 1 tbsp lime juice, the vegetables and lime leaves; cook until crisp-tender, 3-5 min.",
+    "Stir in fish sauce, sugar, {1 tbsp} lime juice, the vegetables and lime leaves; cook until crisp-tender, 3-5 min.",
     "Adjust fish sauce, sugar and lime to taste, add the basil and serve over rice."
    ],
    "id": "thai-red-curry-with-chicken",
@@ -6621,9 +6634,9 @@
     }
    ],
    "steps": [
-    "Heat oven to 400°F. Rub chicken with 1 tbsp oil, oregano, paprika, red pepper, salt and pepper; sear in an ovenproof skillet 3-5 min per side and set aside.",
+    "Heat oven to 400°F. Rub chicken with {1 tbsp} oil, oregano, paprika, red pepper, salt and pepper; sear in an ovenproof skillet 3-5 min per side and set aside.",
     "Cook shallot in butter 3 min, then garlic and orzo until lightly golden.",
-    "Deglaze with wine, add 1 1/2 cups water and boil 3-5 min.",
+    "Deglaze with wine, add {1 1/2 cups} water and boil 3-5 min.",
     "Stir in cream, mustard, Parmesan, spinach and sun-dried tomatoes. Nestle the chicken back in.",
     "Bake uncovered 10-15 min until the chicken is cooked. Finish with lemon juice."
    ],
@@ -6701,7 +6714,7 @@
    "pantry": [],
    "steps": [
     "Heat oven to 350°F.",
-    "Mix chicken, softened cream cheese, sour cream, buffalo sauce and 1 cup cheddar and spread in a 1.5-qt dish. Top with the rest of the cheddar.",
+    "Mix chicken, softened cream cheese, sour cream, buffalo sauce and {1 cup} cheddar and spread in a 1.5-qt dish. Top with the rest of the cheddar.",
     "Bake 15-20 min until bubbly. Drizzle with dressing and serve with dippers."
    ],
    "id": "buffalo-chicken-dip",
@@ -6873,8 +6886,8 @@
    ],
    "steps": [
     "Heat oven to 350°F. Use a glass 9x5 loaf pan (or line a metal one well with parchment).",
-    "Rub cold butter into 3/4 cup flour, 1/4 cup powdered sugar and a pinch of salt; press into the pan and bake 25 min.",
-    "Right away, beat the sugar, 1 tsp zest, 3 tbsp lemon juice, 1 egg and 1 yolk until frothy, then beat in baking powder and 1 tbsp flour.",
+    "Rub cold butter into {3/4 cup} flour, {1/4 cup} powdered sugar and a pinch of salt; press into the pan and bake 25 min.",
+    "Right away, beat the sugar, {1 tsp} zest, {3 tbsp} lemon juice, 1 egg and 1 yolk until frothy, then beat in baking powder and {1 tbsp} flour.",
     "Pour over the crust and bake 20-23 min until set. Lift out, cool, dust with powdered sugar and cut."
    ],
    "id": "small-batch-lemon-bars",
@@ -7351,8 +7364,8 @@
     "Slice eggplant into 1/4-inch rounds, salt generously and drain 30 min. Cook the quinoa.",
     "Soften onion in oil, add garlic and zucchini 1 min, then the red peppers, tomato sauce, herbs, balsamic and sugar; simmer a few minutes.",
     "Pat eggplant dry, brush with oil and broil 4-6 min until browned.",
-    "Blend cashews with 1/2 cup water until smooth, then add 1 tbsp lemon juice, 3/4 tsp salt, 1 garlic clove, onion powder and cornstarch.",
-    "At 350°F, layer half the eggplant, 1 tbsp breadcrumbs, half the quinoa, sauce and cashew mozzarella in a 9x13; repeat. Bake 20-30 min and top with basil."
+    "Blend cashews with {1/2 cup} water until smooth, then add {1 tbsp} lemon juice, {3/4 tsp} salt, 1 garlic clove, onion powder and cornstarch.",
+    "At 350°F, layer half the eggplant, {1 tbsp} breadcrumbs, half the quinoa, sauce and cashew mozzarella in a 9x13; repeat. Bake 20-30 min and top with basil."
    ],
    "id": "vegan-eggplant-parmesan",
    "source": "Your Notion",
@@ -7497,9 +7510,9 @@
     }
    ],
    "steps": [
-    "Cook the rice. Soften shallots in olive oil 3 min, add ginger and sweet potatoes for 2 min, then the curry paste for 1 min.",
-    "Add 3 cups broth, lentils, 3 tbsp soy sauce and peanut butter. Simmer covered 15-20 min (or pressure cook on High 10 min).",
-    "Crisp the chickpeas in sesame oil, 5 min, then toss with 2 tbsp soy sauce and sesame seeds.",
+    "Simmer the rice with {2 1/4 cups} water and a pinch of salt, covered, 15-18 min. Soften shallots in olive oil 3 min, add ginger and sweet potatoes for 2 min, then the curry paste for 1 min.",
+    "Add {3 cups} broth, lentils, {3 tbsp} soy sauce and peanut butter. Simmer covered 15-20 min (or pressure cook on High 10 min).",
+    "Crisp the chickpeas in sesame oil, 5 min, then toss with {2 tbsp} soy sauce and sesame seeds.",
     "Stir coconut milk, spinach and lime juice into the curry for 5 min, thinning with broth if needed. Add cilantro.",
     "Serve over rice topped with chickpeas, cilantro and pomegranate."
    ],
@@ -8926,7 +8939,7 @@
     }
    ],
    "steps": [
-    "Cook the rice.",
+    "Simmer the rice with {1 1/4 cups} water and a pinch of salt, covered, 15-18 min.",
     "Warm the drained beans with cumin and salt.",
     "Top rice with beans, salsa, cheese and avocado."
    ],

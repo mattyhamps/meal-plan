@@ -130,7 +130,7 @@ export function WeekSetup({ app, onDone }: { app: App; onDone: () => void }) {
 
       <Card style={{ gap: 12 }}>
         <H2>In the mood for something?</H2>
-        <Small>Pin a meal and it will be in your next plan, even if that goes over budget. Heart the ones you like to see them more often.</Small>
+        <Small>Pin a meal and it will be in your next plan, even if that goes over budget. Tap ♡ on meals you like to see them more often, or ✕ on ones you never want.</Small>
         {pins.map(p => (
           <View key={p.recipeId} style={st.pin}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

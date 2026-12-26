@@ -34,15 +34,15 @@ async function call<T>(fn: Fn, request: object): Promise<T> {
 export const planner = {
   /** Make a new week, with favorites more often and every pin in it. */
   generate: (settings: Settings, have: string[], seed: number, favorites: string[], recent: string[], pins: Pin[],
-    prices: PriceFixes) =>
-    call<Generated>(java.generate, { settings, have, seed, favorites, recent, pins, prices }),
+    prices: PriceFixes, ruledOut: string[]) =>
+    call<Generated>(java.generate, { settings, have, seed, favorites, recent, pins, prices, ruledOut }),
   /** The full plan for a week of chosen recipes. */
   derive: (settings: Settings, choices: Choices, have: string[], prices: PriceFixes) =>
     call<Plan>(java.derive, { settings, choices, have, prices }),
   /** A few alternatives for one meal. */
   swaps: (settings: Settings, choices: Choices, have: string[], day: number, slot: Slot, seed: number, favorites: string[],
-    prices: PriceFixes) =>
-    call<SwapOption[]>(java.swaps, { settings, choices, have, day, slot, seed, favorites, prices }),
+    prices: PriceFixes, ruledOut: string[]) =>
+    call<SwapOption[]>(java.swaps, { settings, choices, have, day, slot, seed, favorites, prices, ruledOut }),
   /** Put a recipe in a slot. */
   swap: (choices: Choices, day: number, slot: Slot, recipeId: string) =>
     call<Choices>(java.swap, { choices, day, slot, recipeId }),

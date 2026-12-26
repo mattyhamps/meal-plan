@@ -3,9 +3,9 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { App } from '../state';
 import { capital, formatQty, itemName, kitchenAmount, mealIndex, pieceHint } from '../format';
 import type { GroceryItem, Plan } from '../types';
-import { data, meta, pricesAreOld, pricesChecked } from '../data';
+import { blends, data, meta, pricesAreOld, pricesChecked } from '../data';
 import { Button, C, Card, H1, H2, money, P, Small, Tick } from '../ui';
-import { BudgetBar } from './PlanScreen';
+import { BudgetBar, prepList } from './PlanScreen';
 
 function amount(g: GroceryItem) {
   const pack = g.packages > 1 ? `${g.packages} × ` : '';
@@ -49,6 +49,7 @@ export function GroceryScreen({ app }: { app: App }) {
   const haveIt = plan.groceries.filter(g => !g.basic && app.have.has(g.key));
   const basics = plan.groceries.filter(g => g.basic);
   const unpriced = notOnPriceList(plan);
+  const homemade = prepList(plan).map(p => ({ name: p.name, needs: blendNeeds(p.id) }));
   const aisles = [...new Set(buy.map(g => g.aisle))];
   const checked = new Set(saved.checked);
   const left = buy.filter(g => !checked.has(g.key)).length;
@@ -87,6 +88,19 @@ export function GroceryScreen({ app }: { app: App }) {
                 <Small>{u.meals.join(', ')}</Small>
               </View>
             </Pressable>
+          ))}
+        </Card>
+      ) : null}
+
+      {homemade.length ? (
+        <Card style={{ paddingVertical: 8, gap: 8 }}>
+          <H2 style={{ fontSize: 15, color: C.sub, marginTop: 6 }}>For homemade blends and sauces</H2>
+          <Small>Check that you have these. They’re not in the total.</Small>
+          {homemade.map(h => (
+            <View key={h.name} style={{ borderTopWidth: 1, borderColor: '#F0EBE1', paddingTop: 8 }}>
+              <Text style={st.name}>{h.name}</Text>
+              <Small>{capital(h.needs)}</Small>
+            </View>
           ))}
         </Card>
       ) : null}
@@ -136,6 +150,12 @@ function notOnPriceList(plan: Plan) {
     }
   }
   return [...out].map(([item, meals]) => ({ item, meals }));
+}
+
+/** What goes into a blend or sauce: "garlic powder, ground cumin, chili powder". */
+function blendNeeds(id: string) {
+  const b = blends[id];
+  return [...(b.perPacket ?? []), ...(b.batch ?? [])].map(x => (typeof x === 'string' ? x : x.item)).join(', ');
 }
 
 /** Asks what a package really costs. Sits near the top so the phone's keyboard doesn't cover it. */
