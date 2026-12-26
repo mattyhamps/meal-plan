@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { App } from '../state';
 import { formatQty, kitchenAmount, pieceHint } from '../format';
 import type { GroceryItem } from '../types';
-import { meta, pricesAreOld, pricesChecked } from '../data';
-import { C, Card, Checkbox, H1, H2, money, P, Small } from '../ui';
+import { data, meta, pricesAreOld, pricesChecked } from '../data';
+import { Button, C, Card, Checkbox, H1, H2, money, P, Small } from '../ui';
 import { BudgetBar } from './PlanScreen';
 
 function amount(g: GroceryItem) {
@@ -50,6 +50,7 @@ function packText(g: GroceryItem) {
 export function GroceryScreen({ app }: { app: App }) {
   const { plan, saved } = app;
   const [showBasics, setShowBasics] = useState(false);
+  const [pricing, setPricing] = useState<GroceryItem | null>(null);
   if (!plan) return <View style={{ padding: 20 }}><H1>Groceries</H1><P>Make a plan first.</P></View>;
 
   const buy = plan.groceries.filter(g => !g.basic && !app.have.has(g.key));
@@ -67,14 +68,14 @@ export function GroceryScreen({ app }: { app: App }) {
       </View>
       <Card style={{ gap: 10 }}>
         <BudgetBar total={plan.total} budget={saved.settings.budget} />
-        {pricesAreOld() ? <Small style={{ color: C.amber }}>Prices were last checked {pricesChecked}, so the total may be off.</Small> : null}
+        {pricesAreOld() ? <Small style={{ color: C.amber }}>Prices were last checked {pricesChecked}, so the total may be off. Tap a price to correct it.</Small> : null}
       </Card>
 
       {aisles.map(a => (
         <Card key={a} style={{ paddingVertical: 8 }}>
           <H2 style={{ fontSize: 15, color: C.sub, marginVertical: 6 }}>{a}</H2>
           {buy.filter(g => g.aisle === a).map(g => (
-            <Item key={g.key} g={g} done={checked.has(g.key)} onCheck={() => app.toggleChecked(g.key)}
+            <Item key={g.key} g={g} fixed={g.key in saved.priceFixes} onPrice={() => setPricing(g)} done={checked.has(g.key)} onCheck={() => app.toggleChecked(g.key)}
               action="Have it" onAction={() => app.toggleHave(g.key)} />
           ))}
         </Card>
@@ -84,7 +85,7 @@ export function GroceryScreen({ app }: { app: App }) {
         <Card style={{ paddingVertical: 8 }}>
           <H2 style={{ fontSize: 15, color: C.sub, marginVertical: 6 }}>Already have (not counted)</H2>
           {haveIt.map(g => (
-            <Item key={g.key} g={g} muted action="Need it" onAction={() => app.toggleHave(g.key)} />
+            <Item key={g.key} g={g} fixed={g.key in saved.priceFixes} onPrice={() => setPricing(g)} muted action="Need it" onAction={() => app.toggleHave(g.key)} />
           ))}
         </Card>
       ) : null}
@@ -97,18 +98,57 @@ export function GroceryScreen({ app }: { app: App }) {
         {showBasics && basics.map(g => {
           const need = app.have.has('!' + g.key);
           return (
-            <Item key={g.key} g={g} muted={!need} action={need ? 'Have it' : 'Need it'}
+            <Item key={g.key} g={g} fixed={g.key in saved.priceFixes} onPrice={() => setPricing(g)} muted={!need} action={need ? 'Have it' : 'Need it'}
               onAction={() => app.toggleHave('!' + g.key)} />
           );
         })}
       </Card>
-      <Small style={{ textAlign: 'center' }}>Prices are estimates from the store’s website and can change.</Small>
+      <Small style={{ textAlign: 'center' }}>
+        Prices are estimates from the store’s website and can change. Tap one to correct it; yours is kept for future plans.
+      </Small>
+      {pricing ? (
+        <PriceEditor g={pricing} fixed={pricing.key in saved.priceFixes} onClose={() => setPricing(null)}
+          onSave={price => { app.fixPrice(pricing.key, price); setPricing(null); }} />
+      ) : null}
     </ScrollView>
   );
 }
 
-function Item({ g, done, onCheck, muted, action, onAction }: {
-  g: GroceryItem; done?: boolean; onCheck?: () => void; muted?: boolean; action: string; onAction: () => void;
+/** Asks what a package really costs. Sits near the top so the phone's keyboard doesn't cover it. */
+function PriceEditor({ g, fixed, onSave, onClose }: {
+  g: GroceryItem; fixed: boolean; onSave: (price: number | null) => void; onClose: () => void;
+}) {
+  const [text, setText] = useState(g.price.toFixed(2));
+  const price = Math.round(parseFloat(text) * 100) / 100;
+  const ok = price > 0;
+  return (
+    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+      <View style={st.dialogWrap}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close without saving" />
+        <Card style={{ gap: 12 }}>
+          <H2>{shortName(g.key)}</H2>
+          <Small>What does one cost? {packText(g) ? `Use the price for ${packText(g)}, not per pound or ounce.` : ''}</Small>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Text style={st.dollar}>$</Text>
+            <TextInput value={text} onChangeText={t => setText(t.replace(/[^0-9.]/g, ''))} keyboardType="decimal-pad" autoFocus
+              selectTextOnFocus onSubmitEditing={() => { if (ok) onSave(price); }} accessibilityLabel={`Price of ${shortName(g.key)} in dollars`}
+              style={st.priceInput} />
+          </View>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Button label="Save" disabled={!ok} style={{ flex: 1 }} onPress={() => onSave(price)} />
+            <Button label="Cancel" kind="ghost" style={{ flex: 1 }} onPress={onClose} />
+          </View>
+          {fixed ? (
+            <Button label={`Go back to ${money(data.prices[g.key].price)}`} kind="secondary" small onPress={() => onSave(null)} />
+          ) : null}
+        </Card>
+      </View>
+    </Modal>
+  );
+}
+
+function Item({ g, fixed, onPrice, done, onCheck, muted, action, onAction }: {
+  g: GroceryItem; fixed: boolean; onPrice: () => void; done?: boolean; onCheck?: () => void; muted?: boolean; action: string; onAction: () => void;
 }) {
   return (
     <View style={st.item}>
@@ -121,7 +161,11 @@ function Item({ g, done, onCheck, muted, action, onAction }: {
         <Small>{usage(g)} · {g.usedBy.length > 2 ? `${g.usedBy.length} meals` : g.usedBy.join(', ')}</Small>
       </View>
       <View style={{ alignItems: 'flex-end', gap: 4 }}>
-        <Text style={[st.price, (done || muted) && { color: C.faint }]}>{amount(g)}</Text>
+        <Pressable onPress={onPrice} hitSlop={{ top: 10, bottom: 2, left: 10, right: 10 }} accessibilityRole="button"
+          accessibilityLabel={`${shortName(g.key)} costs ${amount(g)}${fixed ? ', your price' : ''}. Correct it`} style={{ alignItems: 'flex-end' }}>
+          <Text style={[st.price, (done || muted) && { color: C.faint }]}>{amount(g)}</Text>
+          {fixed ? <Text style={st.yours}>your price</Text> : null}
+        </Pressable>
         <Pressable onPress={onAction} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${action}: ${g.name}`}>
           <Text style={{ color: C.green, fontSize: 12, fontWeight: '600' }}>{action}</Text>
         </Pressable>
@@ -135,5 +179,9 @@ const st = StyleSheet.create({
   name: { fontSize: 15, color: C.ink, fontWeight: '500' },
   pack: { fontSize: 13, color: C.sub, fontWeight: '400' },
   product: { fontSize: 12, color: C.faint, marginBottom: 1 },
-  price: { fontSize: 15, fontWeight: '600', color: C.ink },
+  price: { fontSize: 15, fontWeight: '600', color: C.ink, textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: C.faint },
+  yours: { fontSize: 11, color: C.sub },
+  dialogWrap: { flex: 1, backgroundColor: 'rgba(0,0,0,0.3)', padding: 24, paddingTop: 90 },
+  dollar: { fontSize: 28, fontWeight: '600', color: C.ink },
+  priceInput: { flex: 1, minWidth: 0, fontSize: 28, fontWeight: '600', color: C.ink, borderBottomWidth: 2, borderColor: C.green, paddingVertical: 2 },
 });

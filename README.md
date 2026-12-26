@@ -99,6 +99,7 @@ App checks (compile the planner first): `cd app && npx tsc --noEmit && npx expo 
 
 - `data-source/recipe-bank.json`: the full recipe bank (Notion recipes, HelloFresh cards rewritten in our own words, staples, spice blends).
 - `data-source/prices_havertown.txt`: ACME Havertown prices (`key|size|unit|price|product`), checked 2026-11-19.
+  Prices you correct in the app stay on your device and don't change this file.
 - `data-source/ingredient-keys.txt`: finds the price for an ingredient by its name, for recipes that don't give a `priceKey`.
 
 After changing any of these, rebuild the planner's data. The tests fail if you forget:

@@ -14,6 +14,14 @@ public record Catalog(List<Meal> meals, Map<String, Price> prices, Map<String, M
         return new Catalog(List.copyOf(meals), prices, byId);
     }
 
+    /** The same catalog with some package prices corrected. Keys it doesn't sell are ignored. */
+    public Catalog withPrices(Map<String, Double> corrected) {
+        Map<String, Price> all = new LinkedHashMap<>(prices);
+        corrected.forEach((key, price) -> all.computeIfPresent(key, (k, p) ->
+                new Price(p.size(), p.unit(), price, p.name(), p.aisle(), p.pantry())));
+        return new Catalog(meals, all, byId);
+    }
+
     public Meal meal(String id) { return id == null ? null : byId.get(id); }
 
     public Price price(String key) { return key == null ? null : prices.get(key); }

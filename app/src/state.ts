@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { Choices, Pin, Plan, Settings, Slot } from './types';
+import type { Choices, Pin, Plan, PriceFixes, Settings, Slot } from './types';
 import { data, suggestedBudget } from './data';
 import { planner } from './planner';
 
@@ -16,6 +16,7 @@ export type Saved = {
   planFor: { people: number; slots: Settings['slots'] } | null; // what the current plan was made for
   favorites: string[]; // recipe ids, planned more often
   pins: Pin[]; // meals that have to be in the next plan; cleared once it's made
+  priceFixes: PriceFixes; // prices corrected on the grocery list, kept from week to week
   notices: string[]; // what the planner said about the pins in the current plan
 };
 
@@ -49,7 +50,7 @@ export function staleReason(v: Saved): string | null {
 const initial = (): Saved => ({
   settings: defaultSettings(2, suggestedBudget[2]),
   choices: null, have: [], checked: [], seed: 1, setupDone: false, planFor: null,
-  favorites: [], pins: [], notices: [],
+  favorites: [], pins: [], priceFixes: {}, notices: [],
 });
 
 const swapFlags = (a: boolean[], from: number, to: number) => {
@@ -89,10 +90,10 @@ export function useApp() {
   useEffect(() => {
     if (!saved.choices) return;
     const id = ++planRequest.current;
-    planner.derive(saved.settings, saved.choices, saved.have)
+    planner.derive(saved.settings, saved.choices, saved.have, saved.priceFixes)
       .then(p => { if (id === planRequest.current) { setPlan(p); setError(null); } })
       .catch(e => { if (id === planRequest.current) fail(e); });
-  }, [saved.choices, saved.settings, saved.have]);
+  }, [saved.choices, saved.settings, saved.have, saved.priceFixes]);
 
   const have = useMemo(() => new Set(saved.have), [saved.have]);
 
@@ -106,7 +107,7 @@ export function useApp() {
     const seed = (v.seed * 7919 + 17) % 1000003;
     setBusy(true);
     try {
-      const g = await planner.generate(v.settings, v.have, seed, v.favorites, v.pins);
+      const g = await planner.generate(v.settings, v.have, seed, v.favorites, v.pins, v.priceFixes);
       setUndo(v.choices ? { choices: v.choices, checked: v.checked, planFor: v.planFor, seed: v.seed, pins: v.pins, notices: v.notices } : null);
       setSaved(cur => ({
         ...cur, seed, choices: g.choices, checked: [], setupDone: true, pins: [], notices: g.notices ?? [],
@@ -164,13 +165,21 @@ export function useApp() {
     }));
   const unpin = (recipeId: string) => setSaved(v => ({ ...v, pins: v.pins.filter(p => p.recipeId !== recipeId) }));
 
+  /** Correct what a package costs, or pass null to go back to the price we came with. */
+  const fixPrice = (key: string, price: number | null) =>
+    setSaved(v => {
+      const priceFixes = { ...v.priceFixes };
+      if (price === null) delete priceFixes[key]; else priceFixes[key] = price;
+      return { ...v, priceFixes, notices: [] };
+    });
+
   const reset = useCallback(() => setSaved(initial()), []);
 
   return {
     loaded: storageLoaded, error, clearError: () => setError(null), busy,
     saved, plan: saved.choices ? plan : null, have, setSettings, makePlan, swap, move, reset, undo: !!undo, undoPlan, clearUndo,
     stale: staleReason(saved),
-    favorites, toggleFavorite, setPin, unpin, clearNotices: () => setSaved(v => ({ ...v, notices: [] })),
+    favorites, toggleFavorite, setPin, unpin, fixPrice, clearNotices: () => setSaved(v => ({ ...v, notices: [] })),
     toggleHave: (k: string) => { toggle('have', k); setSaved(v => ({ ...v, notices: [] })); },
     toggleChecked: (k: string) => toggle('checked', k),
   };

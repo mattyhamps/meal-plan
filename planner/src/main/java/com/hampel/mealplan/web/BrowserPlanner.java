@@ -23,9 +23,7 @@ import org.teavm.jso.JSExport;
  * Everything goes in and out as JSON text. The app's side is app/src/planner/index.ts.
  */
 public final class BrowserPlanner {
-    private static Planner planner;
-    private static Generator generator;
-    private static Swaps swaps;
+    private static Catalog catalog;
 
     private BrowserPlanner() {}
 
@@ -35,14 +33,20 @@ public final class BrowserPlanner {
      */
     @JSExport
     public static String load(String mealsJson, String pricesJson) {
-        Catalog catalog = catalog(mealsJson, pricesJson);
-        planner = new Planner(catalog);
-        generator = new Generator(planner);
-        swaps = new Swaps(planner, generator);
+        catalog = catalog(mealsJson, pricesJson);
         Set<String> basics = new TreeSet<>();
         catalog.prices().forEach((key, p) -> { if (Planner.isBasic(key, p)) basics.add(key); });
         List<String> plannable = catalog.meals().stream().filter(Generator::canPlan).map(Meal::id).toList();
         return Json.write(obj("basics", List.copyOf(basics), "plannable", plannable));
+    }
+
+    /**
+     * A planner for this request. `prices` is optional in generate, derive and swaps: package prices the person
+     * corrected, by price key, used instead of the ones we loaded.
+     */
+    private static Planner planner(Map<String, Object> request) {
+        Map<String, Double> corrected = correctedPrices(request.get("prices"));
+        return new Planner(corrected.isEmpty() ? catalog : catalog.withPrices(corrected));
     }
 
     /**
@@ -52,7 +56,7 @@ public final class BrowserPlanner {
     @JSExport
     public static String generate(String request) {
         Map<String, Object> r = map(Json.parse(request));
-        Generated g = generator.generate(settings(r.get("settings")), ids(r.get("have")), integer(r.get("seed")),
+        Generated g = new Generator(planner(r)).generate(settings(r.get("settings")), ids(r.get("have")), integer(r.get("seed")),
                 ids(r.get("favorites")), pins(r.get("pins")));
         Map<String, Object> out = obj("choices", choicesOut(g.choices()), "plan", plan(g.plan()));
         if (!g.notices().isEmpty()) out.put("notices", g.notices());
@@ -63,13 +67,15 @@ public final class BrowserPlanner {
     @JSExport
     public static String derive(String request) {
         Map<String, Object> r = map(Json.parse(request));
-        return Json.write(plan(planner.derive(choices(r.get("choices")), settings(r.get("settings")), ids(r.get("have")))));
+        return Json.write(plan(planner(r).derive(choices(r.get("choices")), settings(r.get("settings")), ids(r.get("have")))));
     }
 
     /** Three alternatives for one meal, with how each changes the total. */
     @JSExport
     public static String swaps(String request) {
         Map<String, Object> r = map(Json.parse(request));
+        Planner planner = planner(r);
+        Swaps swaps = new Swaps(planner, new Generator(planner));
         return Json.write(each(swaps.options(choices(r.get("choices")), integer(r.get("day")), slot(r.get("slot")),
                 settings(r.get("settings")), ids(r.get("have")), integer(r.get("seed")), 3, ids(r.get("favorites"))), PlanJson::swapOption));
     }

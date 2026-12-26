@@ -51,11 +51,11 @@ export function PlanScreen({ app, openRecipe, goSetup }: {
   useEffect(() => {
     if (!swapFor || !saved.choices) return;
     let live = true;
-    planner.swaps(s, saved.choices, saved.have, swapFor.day, swapFor.slot, swapSeed, swapFavorites)
+    planner.swaps(s, saved.choices, saved.have, swapFor.day, swapFor.slot, swapSeed, swapFavorites, saved.priceFixes)
       .then(list => { if (live) setFetched({ key: optionsKey, list }); })
       .catch(() => { if (live) setFetched({ key: optionsKey, list: [] }); });
     return () => { live = false; };
-  }, [optionsKey, swapFor, saved.choices, s, saved.have, swapSeed, swapFavorites]);
+  }, [optionsKey, swapFor, saved.choices, s, saved.have, swapSeed, swapFavorites, saved.priceFixes]);
 
   if (app.busy && !saved.choices) {
     return <View style={{ padding: 20, gap: 12 }}><H1>Planning your week…</H1><Small>Trying a few hundred weeks to fit your budget.</Small></View>;

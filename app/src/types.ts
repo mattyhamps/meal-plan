@@ -56,6 +56,8 @@ export type Plan = {
   unusedPortions: number;
 };
 
+/** Package prices the person corrected on the grocery list, by price key. */
+export type PriceFixes = Record<string, number>;
 /** A recipe that has to be in the next plan. day is 0-6 for Mon-Sun, or null for any day. */
 export type Pin = { recipeId: string; day: number | null };
 /** notices is only there when there's something to say about the pins. */
