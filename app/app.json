@@ -8,7 +8,11 @@
     "userInterfaceStyle": "light",
     "backgroundColor": "#F6F2EA",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.hampel.mealplan",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {

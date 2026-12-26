@@ -179,9 +179,11 @@ Claude Code prepares everything else and writes down the manual steps.
   - Icon and splash screen: placeholders are fine. Note in the PR that Matthew should supply final art.
   - `eas.json` with `development`, `preview` (TestFlight) and `production` profiles. Try a real
     native build: the compiled planner has only been run on the web so far.
+  - **Still to do:** the name and icon (Matthew), and a real build, which needs his accounts. The bundle ID and `eas.json` are in.
+    There's one build profile, `production`: TestFlight only takes store builds, so `preview` would be a copy of it.
   - Privacy answers for App Store Connect: the app stores settings and plans on the device and sends nothing anywhere. Write these up for Matthew to enter.
 
-- [ ] **4.3 Release checklist** (a document, no code)
+- [x] **4.3 Release checklist** (a document, no code)
   - `docs/app-store.md`: step by step for Matthew: enroll in the Apple Developer Program, `npx eas-cli@latest login`,
     `eas build -p ios --profile preview`, TestFlight for friends, then `eas submit`.
   - The app needs no server, so there's nothing to host or keep awake for App Review.
