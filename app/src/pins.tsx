@@ -43,6 +43,7 @@ export function MealPicker({ app, onClose }: { app: App; onClose: () => void }) 
   const list = data.meals
     .filter(m => m.type === type && isPlannable(m.id) && m.name.toLowerCase().includes(words))
     .sort((a, b) => Number(first.has(b.id)) - Number(first.has(a.id)) || a.name.localeCompare(b.name));
+  const ruledOut = new Set(app.saved.ruledOut);
   const pinned = new Set(app.saved.pins.map(p => p.recipeId));
 
   return (
@@ -63,6 +64,17 @@ export function MealPicker({ app, onClose }: { app: App; onClose: () => void }) 
           ListEmptyComponent={<Small>No {type.toLowerCase()} matches “{search.trim()}”.</Small>}
           renderItem={({ item: m }) => {
             const on = pinned.has(m.id), mins = totalMinutes(m);
+            if (ruledOut.has(m.id)) {
+              return (
+                <View style={st.row}>
+                  <View style={{ flex: 1, paddingLeft: 52 }}>
+                    <Text style={[st.name, { color: C.sub, textDecorationLine: 'line-through' }]}>{m.name}</Text>
+                    <Small>Won’t be planned</Small>
+                  </View>
+                  <Button label="Allow it" small kind="ghost" onPress={() => app.allow(m.id)} />
+                </View>
+              );
+            }
             return (
               <View style={st.row}>
                 <Heart app={app} id={m.id} name={m.name} />
@@ -72,6 +84,9 @@ export function MealPicker({ app, onClose }: { app: App; onClose: () => void }) 
                 </View>
                 <Button label={on ? 'Pinned ✓' : 'Pin'} small kind={on ? 'primary' : 'secondary'}
                   onPress={() => (on ? app.unpin(m.id) : app.setPin(m.id, null))} />
+                <Pressable onPress={() => app.ruleOut(m.id)} style={st.no} accessibilityRole="button" accessibilityLabel={`Don’t plan ${m.name}`}>
+                  <Text style={{ color: C.sub, fontSize: 16, fontWeight: '600' }}>✕</Text>
+                </Pressable>
               </View>
             );
           }}
@@ -83,6 +98,7 @@ export function MealPicker({ app, onClose }: { app: App; onClose: () => void }) 
 
 const st = StyleSheet.create({
   heart: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  no: { width: 36, height: 44, alignItems: 'center', justifyContent: 'center' },
   heartText: { fontSize: 24, lineHeight: 28, color: C.sub },
   days: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   backdrop: { height: '12%', backgroundColor: 'rgba(0,0,0,0.3)' },

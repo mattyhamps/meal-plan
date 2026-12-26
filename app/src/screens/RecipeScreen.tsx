@@ -16,6 +16,7 @@ export function RecipeScreen({ app, id, servings, onClose, subs = {}, leftoverFr
   if (!m) return null;
   const ings = scaledIngredients(m, servings);
   const pin = app.saved.pins.find(p => p.recipeId === id);
+  const ruledOut = app.saved.ruledOut.includes(id);
   const factor = servings / m.servings;
   const mins = totalMinutes(m);
   const usedBlends = m.blends.map(b => blends[b]).filter(Boolean);
@@ -64,6 +65,10 @@ export function RecipeScreen({ app, id, servings, onClose, subs = {}, leftoverFr
             <Button label={pin ? 'Remove' : 'Pin it'} small kind="secondary" onPress={() => (pin ? app.unpin(id) : app.setPin(id, null))} />
           </View>
           {pin ? <PinDay app={app} pin={pin} type={m.type} /> : null}
+          <View style={st.never}>
+            <Small style={{ flex: 1 }}>{ruledOut ? 'We won’t plan or suggest this again. This week’s plan stays as it is.' : 'Not a fan? Keep it out of future plans.'}</Small>
+            <Button label={ruledOut ? 'Allow it' : 'Don’t plan this'} small kind="ghost" onPress={() => (ruledOut ? app.allow(id) : app.ruleOut(id))} />
+          </View>
         </Card>
 
         {leftoverFrom != null ? (
@@ -140,6 +145,7 @@ export function RecipeScreen({ app, id, servings, onClose, subs = {}, leftoverFr
 }
 
 const st = StyleSheet.create({
+  never: { flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: 1, borderColor: C.line, paddingTop: 6 },
   top: { paddingHorizontal: 20, paddingVertical: 12 },
   ing: { flexDirection: 'row', gap: 10, paddingVertical: 5 },
   qty: { width: 82, color: C.sub, fontSize: 15, fontWeight: '600' },
