@@ -50,14 +50,14 @@ public final class BrowserPlanner {
     }
 
     /**
-     * Make a new week. `favorites` (recipe ids, also in swaps), `recent` (recipe ids from the last plans) and `pins`
-     * (recipeId, day) are optional. The answer
+     * Make a new week. `favorites` (recipe ids, also in swaps), `recent` (recipe ids from the last plans) `pins`
+     * (recipeId, day) and `ruledOut` (recipe ids never to plan, also in swaps) are optional. The answer
      * has `notices`, sentences to show the person, only when there's something to say about their pins.
      */
     @JSExport
     public static String generate(String request) {
         Map<String, Object> r = map(Json.parse(request));
-        Generated g = new Generator(planner(r)).generate(settings(r.get("settings")), ids(r.get("have")), integer(r.get("seed")),
+        Generated g = new Generator(planner(r), ids(r.get("ruledOut"))).generate(settings(r.get("settings")), ids(r.get("have")), integer(r.get("seed")),
                 ids(r.get("favorites")), ids(r.get("recent")), pins(r.get("pins")));
         Map<String, Object> out = obj("choices", choicesOut(g.choices()), "plan", plan(g.plan()));
         if (!g.notices().isEmpty()) out.put("notices", g.notices());
@@ -76,7 +76,7 @@ public final class BrowserPlanner {
     public static String swaps(String request) {
         Map<String, Object> r = map(Json.parse(request));
         Planner planner = planner(r);
-        Swaps swaps = new Swaps(planner, new Generator(planner));
+        Swaps swaps = new Swaps(planner, new Generator(planner, ids(r.get("ruledOut"))));
         return Json.write(each(swaps.options(choices(r.get("choices")), integer(r.get("day")), slot(r.get("slot")),
                 settings(r.get("settings")), ids(r.get("have")), integer(r.get("seed")), 3, ids(r.get("favorites"))), PlanJson::swapOption));
     }

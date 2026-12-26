@@ -28,21 +28,34 @@ import java.util.Set;
  */
 public final class Generator {
     private final Planner planner;
+    private final Set<String> ruledOut;
 
-    public Generator(Planner planner) { this.planner = planner; }
+    public Generator(Planner planner) { this(planner, Set.of()); }
+
+    /** @param ruledOut recipe ids never to choose or suggest. A pinned meal is still planned. */
+    public Generator(Planner planner, Set<String> ruledOut) {
+        this.planner = planner;
+        this.ruledOut = ruledOut;
+    }
 
     /** Batch recipes (energy balls, banana bread, 8 burritos) don't fit a one-day slot yet. */
     public static boolean canPlan(Meal m) { return m.servings() <= MAX_RECIPE_SERVINGS; }
 
-    /** Recipes that can fill a slot, honoring "keep it easy". */
+    /**
+     * Recipes that can fill a slot, honoring "keep it easy" and what's been ruled out. If either leaves too few
+     * for the week, it's ignored: a full week is better than empty days.
+     */
     public List<Meal> pool(Slot slot, Settings s) {
         List<Meal> p = planner.catalog().meals().stream()
                 .filter(m -> m.type().equals(slot.mealType()) && canPlan(m)).toList();
+        int days = 0;
+        for (boolean on : s.slots().get(slot)) if (on) days++;
+        int needed = slot == Slot.DINNER ? days : Math.min(days, 1); // breakfasts and lunches repeat
+        List<Meal> allowed = p.stream().filter(m -> !ruledOut.contains(m.id())).toList();
+        if (allowed.size() >= needed) p = allowed;
         if (s.easy()) {
             List<Meal> easy = p.stream().filter(Meal::easy).toList();
-            int needed = 0;
-            for (boolean on : s.slots().get(slot)) if (on) needed++;
-            if (easy.size() >= Math.min(needed, 3)) p = easy;
+            if (easy.size() >= (slot == Slot.DINNER ? days : Math.min(days, 3))) p = easy;
         }
         return p;
     }

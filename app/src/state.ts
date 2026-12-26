@@ -15,6 +15,7 @@ export type Saved = {
   setupDone: boolean;
   planFor: { people: number; slots: Settings['slots'] } | null; // what the current plan was made for
   favorites: string[]; // recipe ids, planned more often
+  ruledOut: string[]; // recipe ids never to plan or suggest
   recent: string[][]; // recipe ids in the plans before this one, newest first, so the next is different
   pins: Pin[]; // meals that have to be in the next plan; cleared once it's made
   priceFixes: PriceFixes; // prices corrected on the grocery list, kept from week to week
@@ -51,7 +52,7 @@ export function staleReason(v: Saved): string | null {
 const initial = (): Saved => ({
   settings: defaultSettings(2, suggestedBudget[2]),
   choices: null, have: [], checked: [], seed: 1, setupDone: false, planFor: null,
-  favorites: [], recent: [], pins: [], priceFixes: {}, notices: [],
+  favorites: [], ruledOut: [], recent: [], pins: [], priceFixes: {}, notices: [],
 });
 
 /** How many plans back to avoid repeating meals from, counting the current one. */
@@ -113,7 +114,7 @@ export function useApp() {
       ? [[...new Set(Object.values(v.choices).flat().filter(id => id !== null))], ...v.recent].slice(0, REMEMBER_PLANS) : v.recent;
     setBusy(true);
     try {
-      const g = await planner.generate(v.settings, v.have, seed, v.favorites, recent.flat(), v.pins, v.priceFixes);
+      const g = await planner.generate(v.settings, v.have, seed, v.favorites, recent.flat(), v.pins, v.priceFixes, v.ruledOut);
       setUndo(v.choices ? { choices: v.choices, checked: v.checked, planFor: v.planFor, seed: v.seed, recent: v.recent, pins: v.pins, notices: v.notices } : null);
       setSaved(cur => ({
         ...cur, seed, recent, choices: g.choices, checked: [], setupDone: true, pins: [], notices: g.notices ?? [],
@@ -160,13 +161,20 @@ export function useApp() {
     setSaved(v => ({ ...v, [list]: v[list].includes(key) ? v[list].filter(k => k !== key) : [...v[list], key] }));
 
   const favorites = useMemo(() => new Set(saved.favorites), [saved.favorites]);
+  // a recipe can't be both wanted and ruled out, so choosing one clears the other
+  const without = (list: string[], id: string) => list.filter(x => x !== id);
+  const ruleOut = (id: string) =>
+    setSaved(v => ({
+      ...v, ruledOut: [...without(v.ruledOut, id), id], favorites: without(v.favorites, id), pins: v.pins.filter(p => p.recipeId !== id),
+    }));
+  const allow = (id: string) => setSaved(v => ({ ...v, ruledOut: without(v.ruledOut, id) }));
   const toggleFavorite = (id: string) =>
-    setSaved(v => ({ ...v, favorites: v.favorites.includes(id) ? v.favorites.filter(f => f !== id) : [...v.favorites, id] }));
+    setSaved(v => ({ ...v, ruledOut: without(v.ruledOut, id), favorites: v.favorites.includes(id) ? v.favorites.filter(f => f !== id) : [...v.favorites, id] }));
 
   /** Pin a recipe into the next plan, or change the day of one that's already pinned. */
   const setPin = (recipeId: string, day: number | null) =>
     setSaved(v => ({
-      ...v, pins: v.pins.some(p => p.recipeId === recipeId)
+      ...v, ruledOut: without(v.ruledOut, recipeId), pins: v.pins.some(p => p.recipeId === recipeId)
         ? v.pins.map(p => (p.recipeId === recipeId ? { recipeId, day } : p)) : [...v.pins, { recipeId, day }],
     }));
   const unpin = (recipeId: string) => setSaved(v => ({ ...v, pins: v.pins.filter(p => p.recipeId !== recipeId) }));
@@ -185,7 +193,7 @@ export function useApp() {
     loaded: storageLoaded, error, clearError: () => setError(null), busy,
     saved, plan: saved.choices ? plan : null, have, setSettings, makePlan, swap, move, reset, undo: !!undo, undoPlan, clearUndo,
     stale: staleReason(saved),
-    favorites, toggleFavorite, setPin, unpin, fixPrice, clearNotices: () => setSaved(v => ({ ...v, notices: [] })),
+    favorites, toggleFavorite, ruleOut, allow, setPin, unpin, fixPrice, clearNotices: () => setSaved(v => ({ ...v, notices: [] })),
     toggleHave: (k: string) => { toggle('have', k); setSaved(v => ({ ...v, notices: [] })); },
     toggleChecked: (k: string) => toggle('checked', k),
   };
