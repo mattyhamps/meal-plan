@@ -60,7 +60,7 @@ You need Java 21 and Node 20+.
 **Planner (`planner/src/main/java/com/hampel/mealplan/`)**
 - `planner/Rules.java`: the knobs. Leftover days, extra portions, budget weight, which recipes take leftover protein, and so on.
 - `planner/Planner.java`: turns chosen recipes into a plan: servings, leftovers, groceries, cook-ahead and freezer notes.
-- `planner/Generator.java`: picks a week that fits the budget (random weeks, then polishes the best few).
+- `planner/Generator.java`: picks a week that fits the budget and differs from the last ones (random weeks, then polishes the best few).
 - `planner/PinPlan.java`: where pinned meals go, and what to say when they don't fit.
 - `planner/Swaps.java`, `planner/Edits.java`: swap suggestions, swapping a recipe in, and moving dinners.
 - `planner/Freezer.java`: what freezes well and how long things keep.

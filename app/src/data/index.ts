@@ -27,6 +27,6 @@ const checked = new Date(`${meta.asOf}T12:00:00`); // noon, so the date is the s
 export const pricesChecked = checked.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
 export const pricesAreOld = () => Date.now() - checked.getTime() > PRICES_GOOD_FOR_DAYS * 24 * 60 * 60 * 1000;
 
-// Starting budgets, set a bit above the cheapest week the planner can find for each household size
-// when you're buying everything except pantry basics.
-export const suggestedBudget: Record<number, number> = { 1: 90, 2: 115, 3: 140, 4: 175 };
+// Starting budgets for each household size, when you're buying everything except pantry basics. Set where weeks start
+// to have real variety: about $25 less is possible for two people, but it's the same few dinners every time.
+export const suggestedBudget: Record<number, number> = { 1: 95, 2: 125, 3: 145, 4: 180 };

@@ -33,8 +33,9 @@ async function call<T>(fn: Fn, request: object): Promise<T> {
 
 export const planner = {
   /** Make a new week, with favorites more often and every pin in it. */
-  generate: (settings: Settings, have: string[], seed: number, favorites: string[], pins: Pin[], prices: PriceFixes) =>
-    call<Generated>(java.generate, { settings, have, seed, favorites, pins, prices }),
+  generate: (settings: Settings, have: string[], seed: number, favorites: string[], recent: string[], pins: Pin[],
+    prices: PriceFixes) =>
+    call<Generated>(java.generate, { settings, have, seed, favorites, recent, pins, prices }),
   /** The full plan for a week of chosen recipes. */
   derive: (settings: Settings, choices: Choices, have: string[], prices: PriceFixes) =>
     call<Plan>(java.derive, { settings, choices, have, prices }),

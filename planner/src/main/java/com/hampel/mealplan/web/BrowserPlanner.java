@@ -50,14 +50,15 @@ public final class BrowserPlanner {
     }
 
     /**
-     * Make a new week. `favorites` (recipe ids, also in swaps) and `pins` (recipeId, day) are optional. The answer
+     * Make a new week. `favorites` (recipe ids, also in swaps), `recent` (recipe ids from the last plans) and `pins`
+     * (recipeId, day) are optional. The answer
      * has `notices`, sentences to show the person, only when there's something to say about their pins.
      */
     @JSExport
     public static String generate(String request) {
         Map<String, Object> r = map(Json.parse(request));
         Generated g = new Generator(planner(r)).generate(settings(r.get("settings")), ids(r.get("have")), integer(r.get("seed")),
-                ids(r.get("favorites")), pins(r.get("pins")));
+                ids(r.get("favorites")), ids(r.get("recent")), pins(r.get("pins")));
         Map<String, Object> out = obj("choices", choicesOut(g.choices()), "plan", plan(g.plan()));
         if (!g.notices().isEmpty()) out.put("notices", g.notices());
         return Json.write(out);

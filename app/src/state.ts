@@ -15,6 +15,7 @@ export type Saved = {
   setupDone: boolean;
   planFor: { people: number; slots: Settings['slots'] } | null; // what the current plan was made for
   favorites: string[]; // recipe ids, planned more often
+  recent: string[][]; // recipe ids in the plans before this one, newest first, so the next is different
   pins: Pin[]; // meals that have to be in the next plan; cleared once it's made
   priceFixes: PriceFixes; // prices corrected on the grocery list, kept from week to week
   notices: string[]; // what the planner said about the pins in the current plan
@@ -50,8 +51,11 @@ export function staleReason(v: Saved): string | null {
 const initial = (): Saved => ({
   settings: defaultSettings(2, suggestedBudget[2]),
   choices: null, have: [], checked: [], seed: 1, setupDone: false, planFor: null,
-  favorites: [], pins: [], priceFixes: {}, notices: [],
+  favorites: [], recent: [], pins: [], priceFixes: {}, notices: [],
 });
+
+/** How many plans back to avoid repeating meals from, counting the current one. */
+const REMEMBER_PLANS = 2;
 
 const swapFlags = (a: boolean[], from: number, to: number) => {
   const b = a.slice();
@@ -98,19 +102,21 @@ export function useApp() {
   const have = useMemo(() => new Set(saved.have), [saved.have]);
 
   // the plan before the last "new plan", so it can be undone (not saved between visits)
-  const [undo, setUndo] = useState<Pick<Saved, 'choices' | 'checked' | 'planFor' | 'seed' | 'pins' | 'notices'> | null>(null);
+  const [undo, setUndo] = useState<Pick<Saved, 'choices' | 'checked' | 'planFor' | 'seed' | 'recent' | 'pins' | 'notices'> | null>(null);
   // editing the week can make the notices wrong ("$4 over budget"), so edits clear them
   const setSettings = useCallback((s: Settings) => setSaved(v => ({ ...v, settings: s, notices: [] })), []);
 
   const makePlan = useCallback(async () => {
     const v = savedRef.current;
     const seed = (v.seed * 7919 + 17) % 1000003;
+    const recent = v.choices
+      ? [[...new Set(Object.values(v.choices).flat().filter(id => id !== null))], ...v.recent].slice(0, REMEMBER_PLANS) : v.recent;
     setBusy(true);
     try {
-      const g = await planner.generate(v.settings, v.have, seed, v.favorites, v.pins, v.priceFixes);
-      setUndo(v.choices ? { choices: v.choices, checked: v.checked, planFor: v.planFor, seed: v.seed, pins: v.pins, notices: v.notices } : null);
+      const g = await planner.generate(v.settings, v.have, seed, v.favorites, recent.flat(), v.pins, v.priceFixes);
+      setUndo(v.choices ? { choices: v.choices, checked: v.checked, planFor: v.planFor, seed: v.seed, recent: v.recent, pins: v.pins, notices: v.notices } : null);
       setSaved(cur => ({
-        ...cur, seed, choices: g.choices, checked: [], setupDone: true, pins: [], notices: g.notices ?? [],
+        ...cur, seed, recent, choices: g.choices, checked: [], setupDone: true, pins: [], notices: g.notices ?? [],
         planFor: { people: v.settings.people, slots: v.settings.slots },
       }));
       setPlan(g.plan);

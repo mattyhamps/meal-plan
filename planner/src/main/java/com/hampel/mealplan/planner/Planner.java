@@ -34,6 +34,8 @@ import java.util.function.BiPredicate;
  * what to buy, and the cook-ahead and freezer notes. Pure logic, no web or storage code.
  */
 public final class Planner {
+    private static final String CHICKEN = "chicken";
+
     private final Catalog catalog;
     /** Recipes by id, with everything the planner asks about them looked up once. */
     private final Map<String, Recipe> recipes = new HashMap<>();
@@ -51,6 +53,11 @@ public final class Planner {
 
     /** How many servings to cook so the anchor protein uses whole packages. */
     public int dinnerServings(Meal meal, int people) { return dinnerServings(recipes.get(meal.id()), people); }
+
+    /** Dinners with the same group count as the same main protein. */
+    String proteinGroup(Meal meal) { return recipes.get(meal.id()).proteinGroup; }
+
+    static int maxDinners(String proteinGroup) { return proteinGroup.equals(CHICKEN) ? MAX_CHICKEN : MAX_SAME_PROTEIN; }
 
     private static int dinnerServings(Recipe r, int people) {
         if (r.anchorPerServing == 0) return people;
@@ -71,6 +78,8 @@ public final class Planner {
         final boolean wantsCookedChicken, wantsDayOldRice;
         /** Pack units of rice it needs, or 0. */
         final double riceAmount;
+        /** What it counts as when limiting repeats: its main protein, "chicken" for any cut, or its id if it has none. */
+        final String proteinGroup;
         /** Its anchor works as leftover protein in another recipe. */
         final boolean sparesProtein;
 
@@ -91,6 +100,8 @@ public final class Planner {
             rice = riceIng == null ? null : riceIng.key();
             riceAmount = riceIng == null || riceIng.pkg() == null ? 0 : riceIng.pkg();
             wantsCookedChicken = cookedChicken;
+            boolean chicken = cookedChicken || rawChicken != null || m.proteinOrId().startsWith("chicken");
+            proteinGroup = chicken ? CHICKEN : m.proteinOrId();
             wantsDayOldRice = DAY_OLD_RICE.contains(m.id());
             leftoverProtein = LEFTOVER_PROTEIN.get(m.id());
             sparesProtein = m.anchor() != null && PROTEIN_OK.contains(m.anchor()) && p != null;

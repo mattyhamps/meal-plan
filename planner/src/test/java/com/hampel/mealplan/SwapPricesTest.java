@@ -24,7 +24,7 @@ class SwapPricesTest {
         Swaps swaps = new Swaps(planner, generator);
         Settings week = TestData.settings(2, 115);
         for (int seed = 1; seed <= 5; seed++) {
-            Choices choices = generator.generate(week, Set.of(), seed, Set.of(), List.of()).choices();
+            Choices choices = generator.generate(week, Set.of(), seed, Set.of(), Set.of(), List.of()).choices();
             for (Slot slot : Slot.values()) {
                 for (SwapOption o : swaps.options(choices, 0, slot, week, Set.of(), seed, 3, Set.of())) {
                     Choices after = Edits.applySwap(choices, 0, slot, o.recipeId());

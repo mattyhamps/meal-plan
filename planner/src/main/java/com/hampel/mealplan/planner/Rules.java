@@ -20,6 +20,8 @@ public final class Rules {
     public static final int LEFTOVER_DAYS = 3;
     /** At most this many dinners a week with the same main protein. */
     public static final int MAX_SAME_PROTEIN = 2;
+    /** All chicken counts as one protein, whatever the cut. It gets one more night because one big pack covers it all. */
+    public static final int MAX_CHICKEN = 3;
     /** 16.4 oz of a 16 oz pack still counts as one pack. */
     public static final double PKG_TOLERANCE = 0.03;
     /** Recipes making more than this many servings (batch recipes) aren't planned yet. */
@@ -77,6 +79,19 @@ public final class Rules {
      * It only counts for weeks within the budget, so a favorite is never a reason to go over.
      */
     public static final double FAVORITE_BONUS = 6;
+    /** Among weeks within the budget, each dollar spent counts this much, so a roomy budget isn't used up for its own sake. */
+    public static final double SPENDING_WEIGHT = 0.5;
+    /** Any week within the budget beats any week over it, unless a pinned meal would be left out. */
+    public static final double OVER_BUDGET_PENALTY = 200;
+    /**
+     * Each new plan is in the mood for different recipes: every recipe gets a random bonus of up to this many dollars.
+     * Without it the search finds the same few low-waste dinners every time.
+     */
+    public static final double MOOD = 8;
+    /** Repeating a meal from the last plans counts like wasting this many dollars. Favorites are welcome back. */
+    public static final double REPEAT_PENALTY = 10;
+    /** So does having the same main protein two nights in a row. */
+    public static final double BACK_TO_BACK_PENALTY = 4;
     /** Leaving out a pinned meal is worse than anything else a week can do. */
     public static final double MISSING_PIN_PENALTY = 1000;
     /** At most this many of the swap suggestions are favorites, so there's always something else to see. */

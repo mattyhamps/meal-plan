@@ -36,7 +36,7 @@ public final class Swaps {
                 String id = choices.dinner()[d];
                 if (id == null || d == day || !s.slots().dinner()[d]) continue;
                 Meal m = planner.catalog().meal(id);
-                usedProteins.merge(m != null ? m.proteinOrId() : id, 1, Integer::sum);
+                usedProteins.merge(m != null ? planner.proteinGroup(m) : id, 1, Integer::sum);
             }
         }
         List<SwapOption> opts = new ArrayList<>();
@@ -46,7 +46,7 @@ public final class Swaps {
                 boolean alreadyPlanned = false;
                 for (int d = 0; d < 7; d++) if (m.id().equals(choices.dinner()[d]) && s.slots().dinner()[d]) alreadyPlanned = true;
                 if (alreadyPlanned) continue;
-                if (usedProteins.getOrDefault(m.proteinOrId(), 0) >= MAX_SAME_PROTEIN) continue;
+                if (usedProteins.getOrDefault(planner.proteinGroup(m), 0) >= Planner.maxDinners(planner.proteinGroup(m))) continue;
             }
             // price the same change the app will make: a breakfast or lunch swap changes every matching day
             double total = planner.derive(Edits.applySwap(choices, day, slot, m.id()), s, have).total();
