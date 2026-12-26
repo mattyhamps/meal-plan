@@ -6,7 +6,7 @@ compiled to JavaScript, so it runs inside the app: there's no server to host.
 ```
 app/          Expo (React Native + web) app: screens, display formatting, saved settings
 planner/      The Java 21 planner, and its tests
-data-source/  recipe bank, store prices, and the script that builds the planner's data
+data-source/  recipe bank and store prices, which the planner's data is built from
 ```
 
 ## Use it online
@@ -65,7 +65,8 @@ You need Java 21 and Node 20+.
 - `planner/Freezer.java`: what freezes well and how long things keep.
 - `web/BrowserPlanner.java`: what the app can call. `web/PlanJson.java` turns the planner's records into JSON and back;
   add new fields there too.
-- `src/main/resources/data/`: meals, prices and blends (built by `data-source/export_app_data.py`).
+- `src/main/resources/data/`: meals, prices and blends (built by `databuild/`).
+- `databuild/DataBuilder.java`: builds those from `data-source/`. `CostModel.java` has the unit conversions, `Aisles.java` the aisles.
 
 **App (`app/src/`)**
 - `screens/`: Week setup, Plan, Groceries, Recipe.
@@ -96,7 +97,11 @@ App checks (compile the planner first): `cd app && npx tsc --noEmit && npx expo 
 
 - `data-source/recipe-bank.json`: the full recipe bank (Notion recipes, HelloFresh cards rewritten in our own words, staples, spice blends).
 - `data-source/prices_havertown.txt`: ACME Havertown prices (`key|size|unit|price|product`), checked 2026-11-19.
-- `data-source/cost.py`: unit conversions from recipe amounts to store packages.
-- `data-source/export_app_data.py`: rebuilds `planner/src/main/resources/data/*.json`: `python3 data-source/export_app_data.py`.
+- `data-source/ingredient-keys.txt`: finds the price for an ingredient by its name, for recipes that don't give a `priceKey`.
+
+After changing any of these, rebuild the planner's data. The tests fail if you forget:
+```
+cd planner && ./mvnw -q compile exec:java
+```
 
 What's next is tracked in [GitHub Issues](https://github.com/mattyhamps/meal-plan/issues).

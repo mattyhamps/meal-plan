@@ -1,0 +1,2 @@
+# Count the planner, not the screens, when GitHub works out the repo's language
+app/** linguist-vendored

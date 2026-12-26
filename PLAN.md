@@ -13,7 +13,7 @@ Repo: https://github.com/mattyhamps/meal-plan
 ```
 app/          Expo (React Native + web) app: screens only, in TypeScript. Read app/AGENTS.md before touching it.
 planner/      The planner in Java 21, compiled to JavaScript for the app by TeaVM, and its tests. No server.
-data-source/  Recipe bank, ACME Havertown price list, and (for now) Python scripts that build the planner's data.
+data-source/  Recipe bank and ACME Havertown price list. The planner's data files are built from these.
 .github/      checks.yml (tests on every push/PR) and pages.yml (publishes the app to GitHub Pages).
 ```
 
@@ -21,6 +21,7 @@ data-source/  Recipe bank, ACME Havertown price list, and (for now) Python scrip
 - Planner tests: `cd planner && ./mvnw test`
 - Compile the planner for the app (needed before the app checks): `cd planner && ./mvnw -DskipTests package`
 - Check the compiled planner: `node planner/src/test/js/check-planner.js`
+- Rebuild the planner's data after changing `data-source/`: `cd planner && ./mvnw -q compile exec:java`
 - App checks: `cd app && npx tsc --noEmit && npx expo lint`
 - Run the app: `cd app && npx expo start --web`
 - Add app packages with `npx expo install <pkg>`, never `npm install <pkg>`.
@@ -65,8 +66,8 @@ the planner stays in Java, and TeaVM compiles it to JavaScript that runs inside 
 
 ## Phase 1: Data scripts to Java
 
-Today `data-source/cost.py` and `data-source/export_app_data.py` turn `recipe-bank.json` and `prices_havertown.txt` into
-`planner/src/main/resources/data/{meals,prices,blends,meta}.json`. Move that into Java so everything but the screens is Java.
+Before this phase, `data-source/cost.py` and `data-source/export_app_data.py` turned `recipe-bank.json` and `prices_havertown.txt` into
+`planner/src/main/resources/data/{meals,prices,blends,meta}.json`. Now that's Java too, so everything but the screens is.
 
 - [x] **1.1 Port the data build to Java.**
   - New package `com.hampel.mealplan.databuild` in `planner/`:
@@ -83,9 +84,8 @@ Today `data-source/cost.py` and `data-source/export_app_data.py` turn `recipe-ba
     allowing tiny floating-point differences. The Python output is the reference, so it must match before Python is removed.
   - **Done when:** the builder reproduces the current data files exactly, and all existing tests still pass unchanged.
 
-- [ ] **1.2 Remove the Python and update docs.**
-  - Delete `cost.py` and `export_app_data.py`. Keep `recipe-bank.json`, `prices_havertown.txt` and `products.txt` in
-    `data-source/`.
+- [x] **1.2 Remove the Python and update docs.**
+  - Delete `cost.py` and `export_app_data.py`. Keep the recipe bank and prices in `data-source/`.
   - Update the README's "Recipe and price data" section and any mention of the Python scripts.
   - Add `.gitattributes` with `app/** linguist-vendored` so GitHub labels the repo by its Java planner. After Matthew
     merges, check `https://api.github.com/repos/mattyhamps/meal-plan/languages` and mention the result.
