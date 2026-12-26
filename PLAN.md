@@ -68,7 +68,7 @@ the planner stays in Java, and TeaVM compiles it to JavaScript that runs inside 
 Today `data-source/cost.py` and `data-source/export_app_data.py` turn `recipe-bank.json` and `prices_havertown.txt` into
 `planner/src/main/resources/data/{meals,prices,blends,meta}.json`. Move that into Java so everything but the screens is Java.
 
-- [ ] **1.1 Port the data build to Java.**
+- [x] **1.1 Port the data build to Java.**
   - New package `com.hampel.mealplan.databuild` in `planner/`:
     - `PriceList`: reads `prices_havertown.txt` (`key|size|unit|price|product`; "NOT FOUND" lines mean not sold).
     - `CostModel`: the unit conversions and rules from `cost.py`: matching ingredient names to price keys, volume
@@ -77,8 +77,7 @@ Today `data-source/cost.py` and `data-source/export_app_data.py` turn `recipe-ba
     - `DataBuilder`: everything `export_app_data.py` does: aisles, which keys are pantry items, picking each meal's
       anchor protein, the "easy" flag, keeping only planner meals (`plannerRole == "meal"`), keeping only the blends those
       meals use, and writing the four JSON files.
-  - Run it with one command, e.g. `./mvnw -q exec:java -Dexec.mainClass=com.hampel.mealplan.databuild.DataBuilder`
-    (add `exec-maven-plugin`; this is an allowed dependency). It reads from `../data-source/` and writes to
+  - Run it from `planner/` with `./mvnw -q compile exec:java`. It reads from `../data-source/` and writes to
     `src/main/resources/data/`.
   - **Test:** `DataBuilderTest` builds the data in memory and checks it equals the committed JSON files field by field,
     allowing tiny floating-point differences. The Python output is the reference, so it must match before Python is removed.

@@ -7,11 +7,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeSet;
 
 /** Shared by the tests: the app's real data, and comparing JSON. */
-final class TestData {
-    static final Path DATA = Path.of("src/main/resources/data");
+public final class TestData {
+    public static final Path DATA = Path.of("src/main/resources/data");
 
     private TestData() {}
 
@@ -21,7 +22,7 @@ final class TestData {
     }
 
     /** Where two parsed JSON values differ, or null. Numbers match within rounding; a missing field equals null. */
-    static String firstDifference(String path, Object want, Object got) {
+    public static String firstDifference(String path, Object want, Object got) {
         if (want instanceof Double a && got instanceof Double b) {
             return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a)) ? null : path + ": expected " + a + " but got " + b;
         }
@@ -42,6 +43,6 @@ final class TestData {
             }
             return null;
         }
-        return java.util.Objects.equals(want, got) ? null : path + ": expected " + want + " but got " + got;
+        return Objects.equals(want, got) ? null : path + ": expected " + want + " but got " + got;
     }
 }
