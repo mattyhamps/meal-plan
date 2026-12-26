@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { formatQty, ingredientText, pieceHint, isBasic, mealIndex, scaledIngredients, totalMinutes } from '../format';
+import { formatQty, ingredientText, pieceHint, isBasic, mealIndex, scaledIngredients, stepText, timeText, totalMinutes } from '../format';
 import { DAYS } from '../types';
 import { blends, data } from '../data';
 import { App } from '../state';
@@ -52,11 +52,16 @@ export function RecipeScreen({ app, id, servings, onClose, subs = {}, leftoverFr
             <Heart app={app} id={id} name={m.name} />
           </View>
           <Small>
-            {[mins ? `${mins} min` : null, m.inactive ? `+ ${m.inactive} min hands-off` : null,
+            {[mins ? timeText(mins) : null, m.inactive ? `+ ${timeText(m.inactive)} hands-off` : null,
               `${formatQty(servings)} ${servings === 1 ? 'serving' : 'servings'}`,
               m.calories ? `${m.calories} cal/serving` : null].filter(Boolean).join(' · ')}
           </Small>
-          {factor !== 1 ? <Small>Amounts adjusted from the original {m.servings}-serving recipe.</Small> : null}
+          {factor !== 1 ? (
+            <Small>
+              Amounts, including in the steps, are adjusted from the original {m.servings}-serving recipe.
+              {factor >= 1.75 && m.type === 'Dinner' ? ' Use two pans or cook in rounds so everything browns.' : ''}
+            </Small>
+          ) : null}
         </View>
 
         <Card style={{ gap: 10 }}>
@@ -124,7 +129,7 @@ export function RecipeScreen({ app, id, servings, onClose, subs = {}, leftoverFr
           {m.steps.map((t, k) => (
             <View key={k} style={{ flexDirection: 'row', gap: 12 }}>
               <View style={st.num}><Text style={{ color: '#fff', fontWeight: '700' }}>{k + 1}</Text></View>
-              <P style={{ flex: 1 }}>{t}</P>
+              <P style={{ flex: 1 }}>{stepText(t, factor)}</P>
             </View>
           ))}
         </Card>

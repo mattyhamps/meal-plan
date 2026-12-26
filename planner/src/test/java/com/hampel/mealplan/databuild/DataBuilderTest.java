@@ -1,6 +1,8 @@
 package com.hampel.mealplan.databuild;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -70,6 +72,21 @@ class DataBuilderTest {
                 "buttermilk ranch dressing", "ranch dressing", "chickpeas", "chickpeas", "pineapple", "pineapple",
                 "chicken broth or apple juice", "chicken broth", "olive or avocado oil", "olive oil")
                 .forEach((item, key) -> assertEquals(key, keys.find(item), item));
+    }
+
+    /**
+     * The app only scales amounts in braces, so "3/4 cup water" would be wrong for a double batch. The exceptions are
+     * amounts that stay the same however much you make, like "1/2 cup at a time".
+     */
+    @Test
+    void amountsInStepsAreMarkedSoTheyScale() {
+        for (Meal m : assertDoesNotThrow(TestData::catalog).meals()) {
+            for (String step : m.steps()) {
+                String plain = step.replaceAll("\\{([\\d/ -]+)( (cups?|tbsp|tsp))?\\}", "");
+                assertFalse(plain.matches(".*[{}].*"), "can't read the braces in " + m.id() + ": " + step);
+                assertFalse(plain.matches(".*\\d (cups?|tbsp|tsp)\\b(?! at a time| filling| stock, stirring).*"), "put braces in " + m.id() + ": " + step);
+            }
+        }
     }
 
     @Test

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { App } from './state';
 import { data } from './data';
-import { totalMinutes } from './format';
+import { timeText, totalMinutes } from './format';
 import { isPlannable } from './planner';
 import { DAYS, MealType, Pin } from './types';
 import { Button, C, Chip, H2, Small } from './ui';
@@ -80,7 +80,7 @@ export function MealPicker({ app, onClose }: { app: App; onClose: () => void }) 
                 <Heart app={app} id={m.id} name={m.name} />
                 <View style={{ flex: 1 }}>
                   <Text style={st.name}>{m.name}</Text>
-                  {mins ? <Small>{mins} min</Small> : null}
+                  {mins ? <Small>{timeText(mins)}</Small> : null}
                 </View>
                 <Button label={on ? 'Pinned ✓' : 'Pin'} small kind={on ? 'primary' : 'secondary'}
                   onPress={() => (on ? app.unpin(m.id) : app.setPin(m.id, null))} />

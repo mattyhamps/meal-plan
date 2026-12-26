@@ -98,6 +98,8 @@ App checks (compile the planner first): `cd app && npx tsc --noEmit && npx expo 
 ## Recipe and price data
 
 - `data-source/recipe-bank.json`: the full recipe bank (Notion recipes, HelloFresh cards rewritten in our own words, staples, spice blends).
+  In steps, put amounts that depend on servings in braces: `Simmer rice with {3/4 cup} water`, `roll {10-12} meatballs`.
+  The app scales those. Leave temperatures and times alone.
 - `data-source/prices_havertown.txt`: ACME Havertown prices (`key|size|unit|price|product`), checked 2026-11-19.
   Prices you correct in the app stay on your device and don't change this file.
 - `data-source/ingredient-keys.txt`: finds the price for an ingredient by its name, for recipes that don't give a `priceKey`.

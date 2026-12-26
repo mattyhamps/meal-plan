@@ -1,6 +1,15 @@
 // Display helpers: turning amounts into kitchen-friendly text. No planning logic here.
 import type { Choices, Data, Ing, Meal, Price, Settings } from './types';
 
+/** "35 min", "6 hr", "4 hr 10 min" */
+export function timeText(min: number): string {
+  if (min < 90) return `${min} min`;
+  return `${Math.floor(min / 60)} hr${min % 60 ? ` ${min % 60} min` : ''}`;
+}
+/** Recipes that marinate, chill or slow-cook at least this long need a warning to start early. */
+const START_EARLY_MINUTES = 180;
+export const startEarly = (m: Meal) => ((m.inactive ?? 0) >= START_EARLY_MINUTES ? `start ${timeText(m.inactive!)} ahead` : '');
+
 export const totalMinutes = (m: Meal) => (m.prep ?? 0) + (m.cook ?? 0);
 
 /** Pantry basics (spices, oil, soy sauce...): the planner decides these, marked on each price. */
@@ -73,6 +82,7 @@ const HERBS = new Set(['cilantro', 'parsley', 'dill', 'basil', 'mint', 'thai bas
 const UNIT_PLURAL: Record<string, string> = {
   packet: 'packets', clove: 'cloves', slice: 'slices', leaf: 'leaves', stalk: 'stalks', thumb: 'thumbs',
   head: 'heads', inch: 'inches', pinch: 'pinches', spray: 'sprays', stick: 'sticks', cup: 'cups',
+  'can (15 oz)': 'cans (15 oz)',
 };
 function pluralWord(w: string) {
   if (/(s|sh|ch|x|z)$/.test(w)) return w.endsWith('s') ? w : w + 'es';
@@ -104,6 +114,12 @@ const SPOONABLE = new Set(['butter', 'sour cream', 'cream cheese', 'mayonnaise',
   'pico de gallo', 'salsa', 'salsa verde', 'marinara', 'pizza sauce', 'bbq sauce', 'honey', 'maple syrup',
   'ranch dressing', 'caesar dressing', 'italian dressing', 'blue cheese dressing', 'honey dijon dressing']);
 const WHOLE_ONLY = new Set(['eggs']);
+/** The nearest measuring-cup amount: quarters and thirds. */
+function roundCup(x: number) {
+  const whole = Math.floor(x);
+  const marks = [0, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1].map(f => whole + f);
+  return marks.reduce((best, m) => (Math.abs(m - x) < Math.abs(best - x) + 1e-9 ? m : best));
+}
 const roundTo = (x: number, step: number) => Math.max(step, Math.round(x / step) * step);
 
 /**
@@ -123,10 +139,12 @@ export function kitchenAmount(key: string | undefined, qty: number, unit: string
     if (k === 'butter' && tbsp > 16) return { qty: roundTo(qty / 4, 0.5), unit: 'stick' };
     if (k === 'butter' || tbsp <= 4) return { qty: roundTo(tbsp, 0.5), unit: 'tbsp' };
     if (k === 'cream cheese') return { qty: roundTo(qty, 0.5), unit: 'oz' };
-    return { qty: roundTo(qty / 8, 0.25), unit: 'cup' };
+    return { qty: roundCup(qty / 8), unit: 'cup' };
   }
   if (unit === 'oz') return { qty: qty < 10 ? roundTo(qty, 0.5) : Math.round(qty), unit };
   if (unit === 'lb') return { qty: roundTo(qty, 0.25), unit };
+  // under half a tablespoon, use teaspoons
+  if (unit === 'tbsp' && qty < 0.5) return { qty: roundTo(qty * 3, 0.25), unit: 'tsp' };
   if (unit === 'tbsp') return qty >= 1 ? { qty: roundTo(qty, 0.5), unit } : { qty: roundTo(qty, 0.25), unit };
   if (unit === 'tsp') {
     // 3 tsp reads better as 1 tbsp, but only when it converts cleanly
@@ -134,7 +152,7 @@ export function kitchenAmount(key: string | undefined, qty: number, unit: string
     if (qty >= 3 && Math.abs(tb * 3 - qty) <= 0.26) return { qty: tb, unit: 'tbsp' };
     return { qty: roundTo(qty, qty >= 1 ? 0.5 : 0.25), unit };
   }
-  if (unit === 'cup') return { qty: roundTo(qty, 0.25), unit };
+  if (unit === 'cup') return qty < 0.22 ? { qty: roundTo(qty * 16, 0.5), unit: 'tbsp' } : { qty: roundCup(qty), unit };
   if (UNIT_PLURAL[unit] || unit === 'packet' || unit === 'clove' || unit === 'bunch') return { qty: roundTo(qty, 0.5), unit };
   return { qty, unit };
 }
@@ -152,6 +170,21 @@ export function ingredientText(raw: Ing): { qty: string; name: string } {
   if (i.unit === 'pinch' || i.unit === 'spray') return { qty: i.qty > 1.01 ? `${q} ${UNIT_PLURAL[i.unit]}` : `a ${i.unit}`, name: i.item };
   const unit = i.qty > 1.01 && UNIT_PLURAL[i.unit] ? UNIT_PLURAL[i.unit] : i.unit;
   return { qty: `${q} ${unit}`.trim(), name: i.item };
+}
+
+const toNumber = (t: string) =>
+  t.split(' ').reduce((sum, p) => sum + (p.includes('/') ? Number(p.split('/')[0]) / Number(p.split('/')[1]) : Number(p)), 0);
+
+/**
+ * A recipe step with its amounts scaled. Amounts that depend on servings are in braces in the recipe: "{3/4 cup} water",
+ * "{10-12} meatballs". Anything else, like oven temperatures and minutes, stays as written.
+ */
+export function stepText(step: string, factor: number): string {
+  return step.replace(/\{([\d/ -]+?)(?: (cups?|tbsp|tsp))?\}/g, (_, amount: string, unit?: string) => {
+    if (!unit) return amount.split('-').map(n => Math.max(1, Math.round(Number(n) * factor))).join('-');
+    const a = kitchenAmount(undefined, toNumber(amount) * factor, unit.replace('cups', 'cup'));
+    return `${formatQty(a.qty)} ${a.qty > 1.01 && UNIT_PLURAL[a.unit] ? UNIT_PLURAL[a.unit] : a.unit}`;
+  });
 }
 
 export function emptyChoices(): Choices {
