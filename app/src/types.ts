@@ -1,4 +1,4 @@
-// Shapes of the data the planner server sends, and the day/slot names. The planning itself lives in server/.
+// Shapes of the data the Java planner uses, and the day/slot names. The planning itself lives in planner/, in Java.
 
 export type MealType = 'Breakfast' | 'Lunch' | 'Dinner';
 export type Slot = 'breakfast' | 'lunch' | 'dinner';
@@ -56,5 +56,8 @@ export type Plan = {
   unusedPortions: number;
 };
 
-export type Generated = { choices: Choices; plan: Plan };
+/** A recipe that has to be in the next plan. day is 0-6 for Mon-Sun, or null for any day. */
+export type Pin = { recipeId: string; day: number | null };
+/** notices is only there when there's something to say about the pins. */
+export type Generated = { choices: Choices; plan: Plan; notices?: string[] };
 export type SwapOption = { recipeId: string; total: number; delta: number };

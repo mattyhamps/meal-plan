@@ -3,7 +3,8 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { App } from '../state';
 import { amountText, formatQty, ingredientText, mealIndex, pieceHint, totalMinutes } from '../format';
 import { CookAhead, DAYS, FreezeNote, Plan, Slot, SwapOption } from '../types';
-import { api } from '../api';
+import { planner } from '../planner';
+import { Heart } from '../pins';
 import { blends, data } from '../data';
 import { Button, C, Card, H1, H2, money, P, Small } from '../ui';
 
@@ -38,20 +39,23 @@ export function PlanScreen({ app, openRecipe, goSetup }: {
   const { plan, saved } = app;
   const [swapFor, setSwapFor] = useState<SwapTarget>(null);
   const [swapSeed, setSwapSeed] = useState(1);
+  // favorites as they were when the suggestions were asked for, so tapping a heart doesn't replace them
+  const [swapFavorites, setSwapFavorites] = useState<string[]>([]);
+  const newOptions = () => { setSwapSeed(x => x + 1); setSwapFavorites(saved.favorites); };
   const s = saved.settings;
 
-  // swap suggestions come from the server; keep the answer only for the request it belongs to
+  // swap suggestions arrive a moment later; keep the answer only for the request it belongs to
   const optionsKey = swapFor ? `${swapFor.day}-${swapFor.slot}-${swapSeed}-${JSON.stringify(saved.choices)}` : '';
   const [fetched, setFetched] = useState<{ key: string; list: SwapOption[] } | null>(null);
   const options = fetched && fetched.key === optionsKey ? fetched.list : null;
   useEffect(() => {
     if (!swapFor || !saved.choices) return;
     let live = true;
-    api.swaps(s, saved.choices, saved.have, swapFor.day, swapFor.slot, swapSeed)
+    planner.swaps(s, saved.choices, saved.have, swapFor.day, swapFor.slot, swapSeed, swapFavorites)
       .then(list => { if (live) setFetched({ key: optionsKey, list }); })
       .catch(() => { if (live) setFetched({ key: optionsKey, list: [] }); });
     return () => { live = false; };
-  }, [optionsKey, swapFor, saved.choices, s, saved.have, swapSeed]);
+  }, [optionsKey, swapFor, saved.choices, s, saved.have, swapSeed, swapFavorites]);
 
   if (app.busy && !saved.choices) {
     return <View style={{ padding: 20, gap: 12 }}><H1>Planning your week…</H1><Small>Trying a few hundred weeks to fit your budget.</Small></View>;
@@ -89,7 +93,7 @@ export function PlanScreen({ app, openRecipe, goSetup }: {
         {detail ? <Small>{detail}</Small> : null}
       </Pressable>
       {canSwap ? (
-        <Pressable onPress={() => { setSwapSeed(x => x + 1); setSwapFor({ day, slot }); }} style={st.swapBtn}
+        <Pressable onPress={() => { newOptions(); setSwapFor({ day, slot }); }} style={st.swapBtn}
           accessibilityRole="button" accessibilityLabel={`${slot === 'dinner' ? 'Change' : 'Swap'} ${slot} on ${DAYS[day]}`}>
           <Text style={{ color: C.green, fontWeight: '600', fontSize: 13 }}>{slot === 'dinner' ? 'Change' : 'Swap'}</Text>
         </Pressable>
@@ -120,6 +124,16 @@ export function PlanScreen({ app, openRecipe, goSetup }: {
         <View style={[st.banner, { backgroundColor: C.redSoft, flexDirection: 'column', alignItems: 'stretch', gap: 8 }]}>
           <Text style={[st.bannerText, { color: C.red }]}>{app.stale} Make a new plan to match your week.</Text>
           <Button label={app.busy ? 'Planning…' : 'Make a new plan'} small disabled={app.busy} onPress={app.makePlan} />
+        </View>
+      ) : null}
+      {saved.notices.length ? (
+        <View style={[st.banner, { backgroundColor: C.amberSoft, alignItems: 'flex-start' }]}>
+          <View style={{ flex: 1, gap: 4 }}>
+            {saved.notices.map(n => <Text key={n} style={[st.bannerText, { color: C.amber }]}>{n}</Text>)}
+          </View>
+          <Pressable onPress={app.clearNotices} hitSlop={10} accessibilityRole="button" accessibilityLabel="Dismiss notes about pinned meals">
+            <Text style={[st.bannerText, { color: C.amber }]}>✕</Text>
+          </Pressable>
         </View>
       ) : null}
       <Card><BudgetBar total={plan.total} budget={s.budget} /></Card>
@@ -186,20 +200,23 @@ export function PlanScreen({ app, openRecipe, goSetup }: {
           {(options ?? []).map(o => {
             const m = ix()[o.recipeId];
             return (
-              <Pressable key={o.recipeId} style={st.option} accessibilityRole="button"
-                onPress={() => { app.swap(swapFor!.day, swapFor!.slot, o.recipeId); setSwapFor(null); }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={st.meal}>{m.name}</Text>
-                  <Small>{totalMinutes(m) ? `${totalMinutes(m)} min` : ''}{m.easy ? ' · easy' : ''}</Small>
-                </View>
-                <Text style={{ fontWeight: '700', color: o.delta > 0.005 ? C.red : C.green }}>
-                  {Math.abs(o.delta) < 0.01 ? 'same' : (o.delta > 0 ? '+' : '−') + money(Math.abs(o.delta))}
-                </Text>
-              </Pressable>
+              <View key={o.recipeId} style={st.option}>
+                <Heart app={app} id={m.id} name={m.name} />
+                <Pressable style={st.optionMain} accessibilityRole="button"
+                  onPress={() => { app.swap(swapFor!.day, swapFor!.slot, o.recipeId); setSwapFor(null); }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={st.meal}>{m.name}</Text>
+                    <Small>{totalMinutes(m) ? `${totalMinutes(m)} min` : ''}{m.easy ? ' · easy' : ''}</Small>
+                  </View>
+                  <Text style={{ fontWeight: '700', color: o.delta > 0.005 ? C.red : C.green }}>
+                    {Math.abs(o.delta) < 0.01 ? 'same' : (o.delta > 0 ? '+' : '−') + money(Math.abs(o.delta))}
+                  </Text>
+                </Pressable>
+              </View>
             );
           })}
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Button label="Show 3 others" kind="secondary" style={{ flex: 1 }} onPress={() => setSwapSeed(x => x + 1)} />
+            <Button label="Show 3 others" kind="secondary" style={{ flex: 1 }} onPress={newOptions} />
             <Button label="Cancel" kind="ghost" style={{ flex: 1 }} onPress={() => setSwapFor(null)} />
           </View>
         </View>
@@ -394,5 +411,6 @@ const st = StyleSheet.create({
   prep: { paddingVertical: 10, borderTopWidth: 1, borderColor: '#F0EBE1' },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.3)' },
   sheet: { backgroundColor: C.bg, padding: 20, paddingBottom: 34, gap: 10, borderTopLeftRadius: 18, borderTopRightRadius: 18 },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', padding: 14, borderRadius: 12, borderWidth: 1, borderColor: C.line },
+  optionMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 14, paddingRight: 14 },
+  option: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: C.line },
 });

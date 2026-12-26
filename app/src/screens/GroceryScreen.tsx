@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { App } from '../state';
 import { formatQty, kitchenAmount, pieceHint } from '../format';
 import type { GroceryItem } from '../types';
-import { meta } from '../data';
+import { meta, pricesAreOld, pricesChecked } from '../data';
 import { C, Card, Checkbox, H1, H2, money, P, Small } from '../ui';
 import { BudgetBar } from './PlanScreen';
 
@@ -65,7 +65,10 @@ export function GroceryScreen({ app }: { app: App }) {
         <H1>Groceries</H1>
         <Small style={{ marginTop: 4 }}>{meta.store.name} · {left} of {buy.length} left to grab</Small>
       </View>
-      <Card><BudgetBar total={plan.total} budget={saved.settings.budget} /></Card>
+      <Card style={{ gap: 10 }}>
+        <BudgetBar total={plan.total} budget={saved.settings.budget} />
+        {pricesAreOld() ? <Small style={{ color: C.amber }}>Prices were last checked {pricesChecked}, so the total may be off.</Small> : null}
+      </Card>
 
       {aisles.map(a => (
         <Card key={a} style={{ paddingVertical: 8 }}>

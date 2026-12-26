@@ -1,7 +1,10 @@
-// Recipes, prices and blends come from the planner server when the app starts (see loadData).
-// These objects are filled in place, so screens can import them directly.
-import { api } from '../api';
-import type { Data } from '../types';
+// Recipes, prices, blends and store info, bundled with the app.
+import blendList from '../planner/generated/blends.json';
+import info from '../planner/generated/meta.json';
+import meals from '../planner/generated/meals.json';
+import prices from '../planner/generated/prices.json';
+import { isBasicKey } from '../planner';
+import type { Data, Meal, Price } from '../types';
 
 export type Blend = {
   id: string; name: string; kind: string; packetSize?: string;
@@ -10,18 +13,19 @@ export type Blend = {
   batch?: string[]; method?: string; buy?: string; source?: string;
 };
 
-export const data: Data = { meals: [], prices: {} };
-export const blends: Record<string, Blend> = {};
-export const meta: { store: { name?: string; address?: string }; asOf: string } = { store: {}, asOf: '' };
+export const data: Data = {
+  meals: meals as Meal[],
+  prices: Object.fromEntries(Object.entries(prices).map(([key, p]): [string, Price] => [key, { ...p, basic: isBasicKey(key) }])),
+};
+export const blends: Record<string, Blend> = Object.fromEntries((blendList as Blend[]).map(b => [b.id, b]));
+export const meta: { store: { name?: string; address?: string }; asOf: string } = info;
 
-export async function loadData() {
-  const d = await api.data();
-  data.meals = d.meals; // a new array, so cached lookups rebuild
-  data.prices = d.prices;
-  for (const b of d.blends as Blend[]) blends[b.id] = b;
-  meta.store = d.store;
-  meta.asOf = d.asOf;
-}
+/** Store prices drift, so after this many days the app says the totals may be off. */
+const PRICES_GOOD_FOR_DAYS = 45;
+const checked = new Date(`${meta.asOf}T12:00:00`); // noon, so the date is the same in every US time zone
+/** When the prices were checked, like "November 19". */
+export const pricesChecked = checked.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+export const pricesAreOld = () => Date.now() - checked.getTime() > PRICES_GOOD_FOR_DAYS * 24 * 60 * 60 * 1000;
 
 // Starting budgets, set a bit above the cheapest week the planner can find for each household size
 // when you're buying everything except pantry basics.

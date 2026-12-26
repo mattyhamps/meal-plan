@@ -3,17 +3,19 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { formatQty, ingredientText, pieceHint, isBasic, mealIndex, scaledIngredients, totalMinutes } from '../format';
 import { DAYS } from '../types';
 import { blends, data } from '../data';
-import { C, Card, H1, H2, P, Small } from '../ui';
-
+import { App } from '../state';
+import { Heart, PinDay } from '../pins';
+import { Button, C, Card, H1, H2, P, Small } from '../ui';
 
 const NICE: Record<string, string> = { 'chicken breast': 'chicken breast', 'chicken thighs boneless': 'boneless chicken thighs' };
 
-export function RecipeScreen({ id, servings, onClose, subs = {}, leftoverFrom }: {
-  id: string; servings: number; onClose: () => void; subs?: Record<string, string>; leftoverFrom?: number;
+export function RecipeScreen({ app, id, servings, onClose, subs = {}, leftoverFrom }: {
+  app: App; id: string; servings: number; onClose: () => void; subs?: Record<string, string>; leftoverFrom?: number;
 }) {
   const m = mealIndex(data)[id];
   if (!m) return null;
   const ings = scaledIngredients(m, servings);
+  const pin = app.saved.pins.find(p => p.recipeId === id);
   const factor = servings / m.servings;
   const mins = totalMinutes(m);
   const usedBlends = m.blends.map(b => blends[b]).filter(Boolean);
@@ -44,7 +46,10 @@ export function RecipeScreen({ id, servings, onClose, subs = {}, leftoverFrom }:
       </View>
       <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, gap: 14, paddingBottom: 60 }}>
         <View style={{ gap: 6 }}>
-          <H1 style={{ fontSize: 26 }}>{m.name}</H1>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+            <H1 style={{ fontSize: 26, flex: 1 }}>{m.name}</H1>
+            <Heart app={app} id={id} name={m.name} />
+          </View>
           <Small>
             {[mins ? `${mins} min` : null, m.inactive ? `+ ${m.inactive} min hands-off` : null,
               `${formatQty(servings)} ${servings === 1 ? 'serving' : 'servings'}`,
@@ -52,6 +57,14 @@ export function RecipeScreen({ id, servings, onClose, subs = {}, leftoverFrom }:
           </Small>
           {factor !== 1 ? <Small>Amounts adjusted from the original {m.servings}-serving recipe.</Small> : null}
         </View>
+
+        <Card style={{ gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <P style={{ flex: 1, fontWeight: '600' }}>{pin ? 'Pinned for your next plan' : 'In the mood for this again?'}</P>
+            <Button label={pin ? 'Remove' : 'Pin it'} small kind="secondary" onPress={() => (pin ? app.unpin(id) : app.setPin(id, null))} />
+          </View>
+          {pin ? <PinDay app={app} pin={pin} type={m.type} /> : null}
+        </Card>
 
         {leftoverFrom != null ? (
           <Card style={{ backgroundColor: C.amberSoft, borderColor: C.amberSoft, gap: 4 }}>
