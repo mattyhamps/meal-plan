@@ -1,6 +1,6 @@
 // Checks the JavaScript build of the planner against the same golden files the Java tests use,
 // so the app plans exactly the weeks the tests expect.
-// Usage, after building it with ./mvnw package: node server/src/test/js/check-planner.js
+// Usage, after building it with ./mvnw package: node planner/src/test/js/check-planner.js
 const fs = require('fs');
 const path = require('path');
 
@@ -29,7 +29,7 @@ function firstDifference(at, want, got) {
 let failed = 0;
 const files = { derive: 'derive', generate: 'generate', swaps: 'swaps', 'apply-swap': 'swap', move: 'move' };
 for (const [file, method] of Object.entries(files)) {
-  const cases = JSON.parse(text(path.join(root, `server/src/test/resources/golden/${file}.json`)));
+  const cases = JSON.parse(text(path.join(root, `planner/src/test/resources/golden/${file}.json`)));
   const start = Date.now();
   const diffs = [];
   cases.forEach((c, i) => {

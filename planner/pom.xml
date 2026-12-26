@@ -4,33 +4,24 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <parent>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.2.0</version>
-    <relativePath/>
-  </parent>
-
   <groupId>com.hampel</groupId>
-  <artifactId>mealplan-server</artifactId>
+  <artifactId>mealplan-planner</artifactId>
   <version>0.1.0</version>
-  <name>Meal Plan server</name>
-  <description>Plans a budget week of meals for the Meal Plan app</description>
+  <name>Meal Plan planner</name>
+  <description>Plans a budget week of meals. Compiled to JavaScript for the Meal Plan app.</description>
 
   <properties>
-    <java.version>21</java.version>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <teavm.version>0.17.1</teavm.version>
     <app.planner.dir>${project.basedir}/../app/src/planner/generated</app.planner.dir>
   </properties>
 
   <dependencies>
     <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-webmvc</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>6.1.3</version>
       <scope>test</scope>
     </dependency>
     <!-- Only used while compiling the planner to JavaScript -->
@@ -51,8 +42,12 @@
   <build>
     <plugins>
       <plugin>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-maven-plugin</artifactId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.16.0</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.7.0</version>
       </plugin>
       <!-- "package" compiles the planner to JavaScript for the app, and puts the data files beside it -->
       <plugin>
@@ -76,6 +71,7 @@
       </plugin>
       <plugin>
         <artifactId>maven-resources-plugin</artifactId>
+        <version>3.5.0</version>
         <executions>
           <execution>
             <id>planner-data</id>

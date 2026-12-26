@@ -5,7 +5,7 @@ compiled to JavaScript, so it runs inside the app: there's no server to host.
 
 ```
 app/          Expo (React Native + web) app: screens, display formatting, saved settings
-server/       The Java 21 planner, and its tests. (Also an old Spring Boot API the app no longer uses; task 0.2 removes it.)
+planner/      The Java 21 planner, and its tests
 data-source/  recipe bank, store prices, and the script that builds the planner's data
 ```
 
@@ -17,7 +17,7 @@ It's all on GitHub Pages. Your settings and plan are saved in the browser you us
 
 ### How it's published
 - **App:** `.github/workflows/pages.yml` compiles the planner with [TeaVM](https://teavm.org), builds the web app and
-  publishes both to GitHub Pages whenever `app/` or `server/` changes on `main` (or run it by hand from the **Actions** tab).
+  publishes both to GitHub Pages whenever `app/` or `planner/` changes on `main` (or run it by hand from the **Actions** tab).
 - **Checks:** `.github/workflows/checks.yml` runs the planner tests and the app's type check, lint and web build on
   every push and pull request.
 
@@ -34,7 +34,7 @@ One-time setup: in the repo, **Settings › Pages › Build and deployment › S
 While the codespace is running:
 - **After changing Java or app code:** run `bash scripts/build-web.sh` in the terminal, then reload the page.
 - **On your phone:** open the same port 8080 address. You'll need to be signed in to GitHub there, or set the port to Public in the Ports tab (right-click › Port Visibility) to share it with someone else.
-- The codespace stops after a while idle. Reopen it from **Code › Codespaces**; the server starts again on its own.
+- The codespace stops after a while idle. Reopen it from **Code › Codespaces**; it starts serving the app again on its own.
 
 ## Run it on your computer
 
@@ -42,7 +42,7 @@ You need Java 21 and Node 20+.
 
 1. Compile the planner for the app (first run downloads dependencies). Repeat this after changing Java code:
    ```
-   cd server
+   cd planner
    ./mvnw -DskipTests package      # Windows: .\mvnw.cmd -DskipTests package
    ```
    This makes `app/src/planner/generated/`, which isn't committed.
@@ -57,7 +57,7 @@ You need Java 21 and Node 20+.
 
 ## Where things are
 
-**Planner (`server/src/main/java/com/hampel/mealplan/`)**
+**Planner (`planner/src/main/java/com/hampel/mealplan/`)**
 - `planner/Rules.java`: the knobs. Leftover days, extra portions, budget weight, which recipes take leftover protein, and so on.
 - `planner/Planner.java`: turns chosen recipes into a plan: servings, leftovers, groceries, cook-ahead and freezer notes.
 - `planner/Generator.java`: picks a week that fits the budget (random weeks, then polishes the best few).
@@ -76,7 +76,7 @@ You need Java 21 and Node 20+.
 ## Tests
 
 ```
-cd server && ./mvnw test
+cd planner && ./mvnw test
 ```
 `PlannerMatchesGoldenTest` checks the planner against saved results for a few hundred sample weeks
 (first made by the original TypeScript planner). When you change the planner on purpose, it lists the
@@ -97,6 +97,6 @@ App checks (compile the planner first): `cd app && npx tsc --noEmit && npx expo 
 - `data-source/recipe-bank.json`: the full recipe bank (Notion recipes, HelloFresh cards rewritten in our own words, staples, spice blends).
 - `data-source/prices_havertown.txt`: ACME Havertown prices (`key|size|unit|price|product`), checked 2026-11-19.
 - `data-source/cost.py`: unit conversions from recipe amounts to store packages.
-- `data-source/export_app_data.py`: rebuilds `server/src/main/resources/data/*.json`: `python3 data-source/export_app_data.py`.
+- `data-source/export_app_data.py`: rebuilds `planner/src/main/resources/data/*.json`: `python3 data-source/export_app_data.py`.
 
 What's next is tracked in [GitHub Issues](https://github.com/mattyhamps/meal-plan/issues).

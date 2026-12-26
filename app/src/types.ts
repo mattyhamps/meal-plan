@@ -1,4 +1,4 @@
-// Shapes of the data the Java planner uses, and the day/slot names. The planning itself lives in server/.
+// Shapes of the data the Java planner uses, and the day/slot names. The planning itself lives in planner/, in Java.
 
 export type MealType = 'Breakfast' | 'Lunch' | 'Dinner';
 export type Slot = 'breakfast' | 'lunch' | 'dinner';

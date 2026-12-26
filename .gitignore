@@ -43,7 +43,7 @@ yarn-error.*
 # single-file web build for the artifact
 web-single/
 
-# The planner compiled to JavaScript, and its data (./mvnw package in server/)
+# The planner compiled to JavaScript, and its data (./mvnw package in planner/)
 app/src/planner/generated/
 
 # Java build output

@@ -3,5 +3,5 @@
 # Re-run after changing Java or app code.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-(cd server && ./mvnw -q -DskipTests package)
+(cd planner && ./mvnw -q -DskipTests package)
 cd app && npx expo export --platform web

@@ -3,6 +3,7 @@ package com.hampel.mealplan.web;
 import static com.hampel.mealplan.web.PlanJson.*;
 
 import com.hampel.mealplan.data.Catalog;
+import com.hampel.mealplan.data.Json;
 import com.hampel.mealplan.model.PlanTypes.Generated;
 import com.hampel.mealplan.model.PlanTypes.Moved;
 import com.hampel.mealplan.model.Price;

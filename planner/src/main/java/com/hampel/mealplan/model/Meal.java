@@ -1,6 +1,5 @@
 package com.hampel.mealplan.model;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -11,7 +10,6 @@ import java.util.Map;
  * @param anchor  the protein whose package size decides how many servings to cook (or null)
  * @param protein main protein, used to avoid too many of the same one in a week
  */
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public record Meal(
         String id, String name, String type, int servings,
         Integer prep, Integer cook, Integer inactive, Integer calories,

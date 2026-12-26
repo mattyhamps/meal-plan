@@ -1,6 +1,5 @@
 # Runs the planner tests (including the golden plan tests, in Java and as JavaScript) and the app's type check,
-# lint and web build
-# on every push and pull request, so a change that breaks something shows up right away.
+# lint and web build on every push and pull request, so a change that breaks something shows up right away.
 name: Checks
 
 on:
@@ -8,7 +7,7 @@ on:
   pull_request:
 
 jobs:
-  server:
+  planner:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -18,7 +17,7 @@ jobs:
           java-version: 21
           cache: maven
       - run: ./mvnw -B test
-        working-directory: server
+        working-directory: planner
 
   app:
     runs-on: ubuntu-latest
@@ -36,9 +35,9 @@ jobs:
           cache: maven
       - name: Compile the planner to JavaScript
         run: ./mvnw -B -DskipTests package
-        working-directory: server
+        working-directory: planner
       - name: Check the JavaScript planner against the golden files
-        run: node server/src/test/js/check-planner.js
+        run: node planner/src/test/js/check-planner.js
       - run: npm ci
         working-directory: app
       - run: npx tsc --noEmit

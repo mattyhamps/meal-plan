@@ -1,5 +1,5 @@
-// The planner itself is Java (server/), compiled to JavaScript so it runs right here on the device.
-// `./mvnw package` in server/ makes everything in generated/ (not committed).
+// The planner itself is Java (planner/ at the top of the repo), compiled to JavaScript so it runs right here on the device.
+// `./mvnw package` in that folder makes everything in generated/ (not committed).
 import * as generated from './generated/planner.js';
 import meals from './generated/meals.json';
 import prices from './generated/prices.json';

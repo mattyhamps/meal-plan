@@ -12,24 +12,22 @@ Repo: https://github.com/mattyhamps/meal-plan
 **Layout**
 ```
 app/          Expo (React Native + web) app: screens only, in TypeScript. Read app/AGENTS.md before touching it.
-server/       The planner in Java 21, compiled to JavaScript for the app by TeaVM, and its tests. (Also an old Spring Boot
-              API the app no longer uses; task 0.2 removes it.)
-data-source/  Recipe bank, ACME Havertown price list, and (for now) Python scripts that build the server's data.
+planner/      The planner in Java 21, compiled to JavaScript for the app by TeaVM, and its tests. No server.
+data-source/  Recipe bank, ACME Havertown price list, and (for now) Python scripts that build the planner's data.
 .github/      checks.yml (tests on every push/PR) and pages.yml (publishes the app to GitHub Pages).
-render.yaml   Not used; task 0.2 removes it.
 ```
 
 **Commands**
-- Planner tests: `cd server && ./mvnw test`
-- Compile the planner for the app (needed before the app checks): `cd server && ./mvnw -DskipTests package`
-- Check the compiled planner: `node server/src/test/js/check-planner.js`
+- Planner tests: `cd planner && ./mvnw test`
+- Compile the planner for the app (needed before the app checks): `cd planner && ./mvnw -DskipTests package`
+- Check the compiled planner: `node planner/src/test/js/check-planner.js`
 - App checks: `cd app && npx tsc --noEmit && npx expo lint`
 - Run the app: `cd app && npx expo start --web`
 - Add app packages with `npx expo install <pkg>`, never `npm install <pkg>`.
 
 **Rules**
-1. **Backend is Java.** All planning and data logic goes in `server/`. Screens stay in TypeScript.
-2. **One branch and one pull request per task.** Name branches `task/<number>-<short-name>`, e.g. `task/2.1-favorites-server`.
+1. **The planner is Java.** All planning and data logic goes in `planner/`. Screens stay in TypeScript.
+2. **One branch and one pull request per task.** Name branches `task/<number>-<short-name>`, e.g. `task/2.1-favorites-planner`.
    Never push to `main` and never merge. Matthew reviews and merges.
 3. **Commits:** plain messages that say what changed and why. **Don't add "Co-Authored-By" or "Generated with Claude Code"
    lines** to commits or PR descriptions.
@@ -39,11 +37,11 @@ render.yaml   Not used; task 0.2 removes it.
    with a few hundred saved weeks. A task that isn't meant to change plans must leave every golden test passing
    *without* updating them. Only run `./mvnw test -Dgolden.update=true` when a task deliberately changes behavior,
    and list in the PR which kinds of cases changed and why.
-6. **Tunable numbers go in `server/.../planner/Rules.java`**, with a comment saying what each one does.
+6. **Tunable numbers go in `planner/.../planner/Rules.java`**, with a comment saying what each one does.
 7. **Before finishing a task:** planner tests, the compiled planner check, `npx tsc --noEmit` and `npx expo lint` all pass, and the README is
    updated if commands or setup changed.
-8. **Stop and ask Matthew before:** adding a dependency not named in the task, changing an API endpoint in a way the
-   current app can't handle, or anything that needs an account, money, a password, or a website's permission.
+8. **Stop and ask Matthew before:** adding a dependency not named in the task, changing what the app and planner
+   send each other in a way saved plans can't handle, or anything that needs an account, money, a password, or a website's permission.
 9. Keep the code readable for someone who knows Java well but is new to this codebase: short comments on *why*,
    not on what.
 
@@ -56,23 +54,22 @@ the planner stays in Java, and TeaVM compiles it to JavaScript that runs inside 
 
 - [x] **0.1 Compile the planner to JavaScript and use it in the app.**
   - `com.hampel.mealplan.web.BrowserPlanner` is what the app calls; `app/src/planner/index.ts` is the app's side.
-  - `server/src/test/js/check-planner.js` checks the JavaScript against the same golden files as the Java tests.
+  - `planner/src/test/js/check-planner.js` checks the JavaScript against the same golden files as the Java tests.
   - **Done when:** the app makes a plan with no server, and after merging, so does https://mattyhamps.github.io/meal-plan/.
 
-- [ ] **0.2 Remove the server.**
-  - Remove Spring Boot, the REST API and `ApiTest`, `render.yaml`, the Dockerfile and `scripts/start.sh`, and the
-    Codespaces setup if it's no longer useful.
-  - Rename `server/` to `planner/`, and update this plan's later tasks, which still talk about endpoints and Render.
+- [x] **0.2 Remove the server.**
+  - Removed Spring Boot, the REST API and `ApiTest`, `render.yaml` and the Dockerfile, and renamed `server/` to `planner/`.
+  - Codespaces stays: it's a way to work on the code from any browser. It now just serves the built app.
 
 ---
 
 ## Phase 1: Data scripts to Java
 
 Today `data-source/cost.py` and `data-source/export_app_data.py` turn `recipe-bank.json` and `prices_havertown.txt` into
-`server/src/main/resources/data/{meals,prices,blends,meta}.json`. Move that into Java so the whole backend is Java.
+`planner/src/main/resources/data/{meals,prices,blends,meta}.json`. Move that into Java so everything but the screens is Java.
 
 - [ ] **1.1 Port the data build to Java.**
-  - New package `com.hampel.mealplan.databuild` in `server/`:
+  - New package `com.hampel.mealplan.databuild` in `planner/`:
     - `PriceList`: reads `prices_havertown.txt` (`key|size|unit|price|product`; "NOT FOUND" lines mean not sold).
     - `CostModel`: the unit conversions and rules from `cost.py`: matching ingredient names to price keys, volume
       conversions, oz per cup, spice oz per tsp, each-per mappings, homemade blend costs, and "amount needed in package
@@ -91,7 +88,7 @@ Today `data-source/cost.py` and `data-source/export_app_data.py` turn `recipe-ba
   - Delete `cost.py` and `export_app_data.py`. Keep `recipe-bank.json`, `prices_havertown.txt` and `products.txt` in
     `data-source/`.
   - Update the README's "Recipe and price data" section and any mention of the Python scripts.
-  - Add `.gitattributes` with `app/** linguist-vendored` so GitHub labels the repo by its Java backend. After Matthew
+  - Add `.gitattributes` with `app/** linguist-vendored` so GitHub labels the repo by its Java planner. After Matthew
     merges, check `https://api.github.com/repos/mattyhamps/meal-plan/languages` and mention the result.
   - **Done when:** no `.py` files remain and the README explains how to rebuild data with the Java command.
 
@@ -102,16 +99,16 @@ Today `data-source/cost.py` and `data-source/export_app_data.py` turn `recipe-ba
 Both change how weeks are picked. **With no favorites and no pins, plans must come out exactly as before**: the golden
 tests pass without updating them. That means the new code paths make no extra random draws unless favorites or pins exist.
 
-- [ ] **2.1 Server: favorites** (#3)
-  - `POST /api/plan/generate` takes an optional `favorites: string[]` (recipe ids). Missing or empty means "as before".
+- [ ] **2.1 Planner: favorites** (#3)
+  - `BrowserPlanner.generate` takes an optional `favorites: string[]` (recipe ids). Missing or empty means "as before".
   - In `Generator.randomChoices`, favorites are more likely to be picked (`Rules.FAVORITE_WEIGHT`, start at 3×). In
     `Generator.objective`, give favorites a small bonus (`Rules.FAVORITE_BONUS`, in dollars per favorite planned) so they
     win close calls but never beat the budget.
-  - Swap suggestions (`/api/plan/swaps`) take optional `favorites` too and list favorites first among options that fit.
+  - Swap suggestions (`BrowserPlanner.swaps`) take optional `favorites` too and list favorites first among options that fit.
   - **Tests:** across 50 seeds, a favorited dinner shows up clearly more often than without favoriting; plans still respect
     the budget and the max-two-same-protein rule; golden tests unchanged.
 
-- [ ] **2.2 Server: pins** (#4)
+- [ ] **2.2 Planner: pins** (#4)
   - `generate` takes optional `pins: [{ "recipeId": "...", "day": 0-6 or null }]`.
   - Pinned meals are placed first: on their day if given, otherwise on the best free day for that slot. A pinned breakfast
     or lunch becomes that week's staple for the slot. `Generator.improve` never changes a pinned slot.
@@ -128,7 +125,7 @@ tests pass without updating them. That means the new code paths make no extra ra
   - Week screen: a "Pinned for next plan" list with a remove button for each.
   - Send favorites and pins with every generate call; send favorites with swap calls. After a successful new plan,
     clear the pins and show any `notices` in the plan's banner area.
-  - **Done when:** type check and lint pass, and the flow works in the browser against the local server: favorite, pin,
+  - **Done when:** type check and lint pass, and the flow works in the browser: favorite, pin,
     make a plan, see the pin on its day and the notice when over budget.
 
 ---
@@ -178,16 +175,14 @@ Claude Code prepares everything else and writes down the manual steps.
   - In `app.json`: display name (check it's free on the App Store; "Meal Plan" probably isn't, so propose 2–3 names),
     bundle ID `com.hampel.mealplan`, version and build number.
   - Icon and splash screen: placeholders are fine. Note in the PR that Matthew should supply final art.
-  - `eas.json` with `development`, `preview` (TestFlight) and `production` profiles. Native builds point
-    `EXPO_PUBLIC_API_URL` at the Render server.
-  - Privacy answers for App Store Connect: the app stores settings on the device, and sends meal choices (no personal
-    data) to the server. Write these up for Matthew to enter.
+  - `eas.json` with `development`, `preview` (TestFlight) and `production` profiles. Try a real
+    native build: the compiled planner has only been run on the web so far.
+  - Privacy answers for App Store Connect: the app stores settings and plans on the device and sends nothing anywhere. Write these up for Matthew to enter.
 
 - [ ] **4.3 Release checklist** (a document, no code)
   - `docs/app-store.md`: step by step for Matthew: enroll in the Apple Developer Program, `npx eas-cli@latest login`,
     `eas build -p ios --profile preview`, TestFlight for friends, then `eas submit`.
-  - Note the risk: the free Render server sleeps, and a 1-minute "waking up" screen during App Review could get the app
-    rejected. Recommend an always-on server plan before submitting (check Render's current price), and say so in the PR.
+  - The app needs no server, so there's nothing to host or keep awake for App Review.
 
 ---
 

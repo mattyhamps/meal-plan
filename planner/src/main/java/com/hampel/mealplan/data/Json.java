@@ -1,4 +1,4 @@
-package com.hampel.mealplan.web;
+package com.hampel.mealplan.data;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -6,16 +6,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Reads and writes JSON with plain Java only, because Jackson can't be compiled for the browser.
+ * Reads and writes JSON with plain Java only, because JSON libraries like Jackson can't be
+ * compiled for the browser.
  * Values are Map, List, String, Double, Boolean or null.
  */
-final class Json {
+public final class Json {
     private final String src;
     private int pos;
 
     private Json(String src) { this.src = src; }
 
-    static Object parse(String text) {
+    public static Object parse(String text) {
         Json j = new Json(text);
         Object v = j.value();
         j.space();
@@ -23,7 +24,7 @@ final class Json {
         return v;
     }
 
-    static String write(Object v) {
+    public static String write(Object v) {
         StringBuilder sb = new StringBuilder();
         write(sb, v);
         return sb.toString();

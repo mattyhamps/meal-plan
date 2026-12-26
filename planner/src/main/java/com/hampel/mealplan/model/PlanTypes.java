@@ -1,6 +1,5 @@
 package com.hampel.mealplan.model;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
 import java.util.Map;
 
@@ -14,13 +13,11 @@ public final class PlanTypes {
 
     public record Serving(String recipeId, int servings) {}
 
-    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record LunchPlan(List<LeftoverUse> leftovers, Serving staple) {}
 
     /** @param extraTo days whose lunch gets the extra portions; unused = portions with no lunch to go to */
     public record DinnerPlan(String recipeId, int servings, int extra, List<Integer> extraTo, int unused) {}
 
-    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record DayPlan(Serving breakfast, LunchPlan lunch, DinnerPlan dinner) {}
 
     public record GroceryItem(String key, String name, String aisle, boolean basic, double needed, String unit,
