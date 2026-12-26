@@ -61,6 +61,7 @@ You need Java 21 and Node 20+.
 - `planner/Rules.java`: the knobs. Leftover days, extra portions, budget weight, which recipes take leftover protein, and so on.
 - `planner/Planner.java`: turns chosen recipes into a plan: servings, leftovers, groceries, cook-ahead and freezer notes.
 - `planner/Generator.java`: picks a week that fits the budget (random weeks, then polishes the best few).
+- `planner/PinPlan.java`: where pinned meals go, and what to say when they don't fit.
 - `planner/Swaps.java`, `planner/Edits.java`: swap suggestions, swapping a recipe in, and moving dinners.
 - `planner/Freezer.java`: what freezes well and how long things keep.
 - `web/BrowserPlanner.java`: what the app can call. `web/PlanJson.java` turns the planner's records into JSON and back;
@@ -70,6 +71,7 @@ You need Java 21 and Node 20+.
 
 **App (`app/src/`)**
 - `screens/`: Week setup, Plan, Groceries, Recipe.
+- `pins.tsx`: hearts, pinned meals and the meal list.
 - `state.ts`: saved settings and plan; calls the planner.
 - `planner/index.ts`: the app's side of `BrowserPlanner.java`.
 - `format.ts`: amounts and wording ("1½ tbsp", "about 2 breasts").

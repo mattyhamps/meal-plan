@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { Choices, Plan, Settings, Slot } from './types';
+import type { Choices, Pin, Plan, Settings, Slot } from './types';
 import { data, suggestedBudget } from './data';
 import { planner } from './planner';
 
@@ -14,6 +14,9 @@ export type Saved = {
   seed: number;
   setupDone: boolean;
   planFor: { people: number; slots: Settings['slots'] } | null; // what the current plan was made for
+  favorites: string[]; // recipe ids, planned more often
+  pins: Pin[]; // meals that have to be in the next plan; cleared once it's made
+  notices: string[]; // what the planner said about the pins in the current plan
 };
 
 export function defaultSettings(people = 2, budget = 120): Settings {
@@ -46,6 +49,7 @@ export function staleReason(v: Saved): string | null {
 const initial = (): Saved => ({
   settings: defaultSettings(2, suggestedBudget[2]),
   choices: null, have: [], checked: [], seed: 1, setupDone: false, planFor: null,
+  favorites: [], pins: [], notices: [],
 });
 
 const swapFlags = (a: boolean[], from: number, to: number) => {
@@ -93,18 +97,19 @@ export function useApp() {
   const have = useMemo(() => new Set(saved.have), [saved.have]);
 
   // the plan before the last "new plan", so it can be undone (not saved between visits)
-  const [undo, setUndo] = useState<Pick<Saved, 'choices' | 'checked' | 'planFor' | 'seed'> | null>(null);
-  const setSettings = useCallback((s: Settings) => setSaved(v => ({ ...v, settings: s })), []);
+  const [undo, setUndo] = useState<Pick<Saved, 'choices' | 'checked' | 'planFor' | 'seed' | 'pins' | 'notices'> | null>(null);
+  // editing the week can make the notices wrong ("$4 over budget"), so edits clear them
+  const setSettings = useCallback((s: Settings) => setSaved(v => ({ ...v, settings: s, notices: [] })), []);
 
   const makePlan = useCallback(async () => {
     const v = savedRef.current;
     const seed = (v.seed * 7919 + 17) % 1000003;
     setBusy(true);
     try {
-      const g = await planner.generate(v.settings, v.have, seed);
-      setUndo(v.choices ? { choices: v.choices, checked: v.checked, planFor: v.planFor, seed: v.seed } : null);
+      const g = await planner.generate(v.settings, v.have, seed, v.favorites, v.pins);
+      setUndo(v.choices ? { choices: v.choices, checked: v.checked, planFor: v.planFor, seed: v.seed, pins: v.pins, notices: v.notices } : null);
       setSaved(cur => ({
-        ...cur, seed, choices: g.choices, checked: [], setupDone: true,
+        ...cur, seed, choices: g.choices, checked: [], setupDone: true, pins: [], notices: g.notices ?? [],
         planFor: { people: v.settings.people, slots: v.settings.slots },
       }));
       setPlan(g.plan);
@@ -129,7 +134,7 @@ export function useApp() {
     setUndo(null);
     try {
       const choices = await planner.swap(v.choices, day, slot, recipeId);
-      setSaved(cur => ({ ...cur, choices }));
+      setSaved(cur => ({ ...cur, choices, notices: [] }));
     } catch (e) { fail(e); }
   }, []);
 
@@ -140,12 +145,24 @@ export function useApp() {
       const r = await planner.move(v.settings, v.choices, from, to);
       // moving a dinner onto a night off is part of the plan, not a change to the week
       const planFor = v.planFor ? { ...v.planFor, slots: { ...v.planFor.slots, dinner: swapFlags(v.planFor.slots.dinner, from, to) } } : null;
-      setSaved(cur => ({ ...cur, choices: r.choices, settings: r.settings, planFor }));
+      setSaved(cur => ({ ...cur, choices: r.choices, settings: r.settings, planFor, notices: [] }));
     } catch (e) { fail(e); }
   }, []);
 
   const toggle = (list: 'have' | 'checked', key: string) =>
     setSaved(v => ({ ...v, [list]: v[list].includes(key) ? v[list].filter(k => k !== key) : [...v[list], key] }));
+
+  const favorites = useMemo(() => new Set(saved.favorites), [saved.favorites]);
+  const toggleFavorite = (id: string) =>
+    setSaved(v => ({ ...v, favorites: v.favorites.includes(id) ? v.favorites.filter(f => f !== id) : [...v.favorites, id] }));
+
+  /** Pin a recipe into the next plan, or change the day of one that's already pinned. */
+  const setPin = (recipeId: string, day: number | null) =>
+    setSaved(v => ({
+      ...v, pins: v.pins.some(p => p.recipeId === recipeId)
+        ? v.pins.map(p => (p.recipeId === recipeId ? { recipeId, day } : p)) : [...v.pins, { recipeId, day }],
+    }));
+  const unpin = (recipeId: string) => setSaved(v => ({ ...v, pins: v.pins.filter(p => p.recipeId !== recipeId) }));
 
   const reset = useCallback(() => setSaved(initial()), []);
 
@@ -153,7 +170,8 @@ export function useApp() {
     loaded: storageLoaded, error, clearError: () => setError(null), busy,
     saved, plan: saved.choices ? plan : null, have, setSettings, makePlan, swap, move, reset, undo: !!undo, undoPlan, clearUndo,
     stale: staleReason(saved),
-    toggleHave: (k: string) => toggle('have', k),
+    favorites, toggleFavorite, setPin, unpin, clearNotices: () => setSaved(v => ({ ...v, notices: [] })),
+    toggleHave: (k: string) => { toggle('have', k); setSaved(v => ({ ...v, notices: [] })); },
     toggleChecked: (k: string) => toggle('checked', k),
   };
 }

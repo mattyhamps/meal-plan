@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { App } from '../state';
 import { DAYS, Settings, Slot, SLOTS } from '../types';
-import { meta, suggestedBudget } from '../data';
+import { data, meta, suggestedBudget } from '../data';
+import { mealIndex } from '../format';
+import { MealPicker, PinDay } from '../pins';
 import { Button, C, Card, Chip, H1, H2, P, Small } from '../ui';
 
 const SLOT_LABEL: Record<Slot, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' };
@@ -12,6 +14,9 @@ const SHORT: Record<Slot, string> = { breakfast: 'Breakfast', lunch: 'Lunch', di
 export function WeekSetup({ app, onDone }: { app: App; onDone: () => void }) {
   const s = app.saved.settings;
   const [budgetText, setBudgetText] = useState(String(s.budget));
+  const [picking, setPicking] = useState(false);
+  const ix = mealIndex(data);
+  const pins = app.saved.pins.filter(p => ix[p.recipeId]); // skip recipes that are gone
   const set = (patch: Partial<Settings>) => app.setSettings({ ...s, ...patch });
 
   const setPeople = (n: number) => {
@@ -123,6 +128,25 @@ export function WeekSetup({ app, onDone }: { app: App; onDone: () => void }) {
         <Small>{count} meals to plan.</Small>
       </Card>
 
+      <Card style={{ gap: 12 }}>
+        <H2>In the mood for something?</H2>
+        <Small>Pin a meal and it will be in your next plan, even if that goes over budget. Heart the ones you like to see them more often.</Small>
+        {pins.map(p => (
+          <View key={p.recipeId} style={st.pin}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <P style={{ flex: 1, fontWeight: '600' }}>{ix[p.recipeId].name}</P>
+              <Pressable onPress={() => app.unpin(p.recipeId)} hitSlop={12} accessibilityRole="button"
+                accessibilityLabel={`Remove ${ix[p.recipeId].name}`}>
+                <Text style={{ color: C.sub, fontSize: 16, fontWeight: '600' }}>✕</Text>
+              </Pressable>
+            </View>
+            <PinDay app={app} pin={p} type={ix[p.recipeId].type} />
+          </View>
+        ))}
+        <Button label={pins.length ? 'Pick another meal' : 'Pick a meal'} kind="secondary" onPress={() => setPicking(true)} />
+      </Card>
+      {picking ? <MealPicker app={app} onClose={() => setPicking(false)} /> : null}
+
       <Button
         label={app.saved.choices ? 'Make a new plan' : 'Make my plan'}
         disabled={count === 0}
@@ -136,6 +160,7 @@ export function WeekSetup({ app, onDone }: { app: App; onDone: () => void }) {
 }
 
 const st = StyleSheet.create({
+  pin: { gap: 8, borderTopWidth: 1, borderColor: C.line, paddingTop: 12 },
   moneyRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dollar: { fontSize: 28, fontWeight: '600', color: C.ink },
   moneyInput: { flex: 1, maxWidth: 140, fontSize: 28, fontWeight: '600', color: C.ink, borderBottomWidth: 2, borderColor: C.green, minWidth: 90, paddingVertical: 2 },

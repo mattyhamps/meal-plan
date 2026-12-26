@@ -3,7 +3,7 @@
 import * as generated from './generated/planner.js';
 import meals from './generated/meals.json';
 import prices from './generated/prices.json';
-import type { Choices, Generated, Plan, Settings, Slot, SwapOption } from '../types';
+import type { Choices, Generated, Pin, Plan, Settings, Slot, SwapOption } from '../types';
 
 /** The functions BrowserPlanner.java exports: JSON text in, JSON text out. */
 type Fn = (request: string) => string;
@@ -12,10 +12,15 @@ const java = generated as unknown as {
   generate: Fn; derive: Fn; swaps: Fn; swap: Fn; move: Fn;
 };
 
-const basics: Record<string, true> = JSON.parse(java.load(JSON.stringify(meals), JSON.stringify(prices)));
+const loaded: { basics: string[]; plannable: string[] } = JSON.parse(java.load(JSON.stringify(meals), JSON.stringify(prices)));
+const basics = new Set(loaded.basics);
+const plannable = new Set(loaded.plannable);
 
 /** Is this price key a pantry basic (listed, but not counted unless marked needed)? */
-export const isBasicKey = (key: string) => key in basics;
+export const isBasicKey = (key: string) => basics.has(key);
+
+/** Can the planner put this recipe in a week? Big batch recipes can't be planned yet. */
+export const isPlannable = (id: string) => plannable.has(id);
 
 /**
  * Planning blocks the screen while it runs (making a week can take a second or more on a phone),
@@ -27,15 +32,15 @@ async function call<T>(fn: Fn, request: object): Promise<T> {
 }
 
 export const planner = {
-  /** Make a new week. */
-  generate: (settings: Settings, have: string[], seed: number) =>
-    call<Generated>(java.generate, { settings, have, seed }),
+  /** Make a new week, with favorites more often and every pin in it. */
+  generate: (settings: Settings, have: string[], seed: number, favorites: string[], pins: Pin[]) =>
+    call<Generated>(java.generate, { settings, have, seed, favorites, pins }),
   /** The full plan for a week of chosen recipes. */
   derive: (settings: Settings, choices: Choices, have: string[]) =>
     call<Plan>(java.derive, { settings, choices, have }),
   /** A few alternatives for one meal. */
-  swaps: (settings: Settings, choices: Choices, have: string[], day: number, slot: Slot, seed: number) =>
-    call<SwapOption[]>(java.swaps, { settings, choices, have, day, slot, seed }),
+  swaps: (settings: Settings, choices: Choices, have: string[], day: number, slot: Slot, seed: number, favorites: string[]) =>
+    call<SwapOption[]>(java.swaps, { settings, choices, have, day, slot, seed, favorites }),
   /** Put a recipe in a slot. */
   swap: (choices: Choices, day: number, slot: Slot, recipeId: string) =>
     call<Choices>(java.swap, { choices, day, slot, recipeId }),

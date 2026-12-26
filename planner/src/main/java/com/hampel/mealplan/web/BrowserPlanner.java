@@ -4,14 +4,17 @@ import static com.hampel.mealplan.web.PlanJson.*;
 
 import com.hampel.mealplan.data.Catalog;
 import com.hampel.mealplan.data.Json;
+import com.hampel.mealplan.model.Meal;
 import com.hampel.mealplan.model.PlanTypes.Generated;
 import com.hampel.mealplan.model.PlanTypes.Moved;
 import com.hampel.mealplan.planner.Edits;
 import com.hampel.mealplan.planner.Generator;
 import com.hampel.mealplan.planner.Planner;
 import com.hampel.mealplan.planner.Swaps;
-import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import org.teavm.jso.JSExport;
 
 /**
@@ -26,16 +29,20 @@ public final class BrowserPlanner {
 
     private BrowserPlanner() {}
 
-    /** Hand over the recipes and prices. Call once, first. Returns the price keys that are pantry basics. */
+    /**
+     * Hand over the recipes and prices. Call once, first. Returns what the app needs to know
+     * about them: `basics`, the price keys that are pantry basics, and `plannable`, the recipes it can put in a week.
+     */
     @JSExport
     public static String load(String mealsJson, String pricesJson) {
         Catalog catalog = catalog(mealsJson, pricesJson);
         planner = new Planner(catalog);
         generator = new Generator(planner);
         swaps = new Swaps(planner, generator);
-        Map<String, Object> basics = new LinkedHashMap<>();
-        catalog.prices().forEach((key, p) -> { if (Planner.isBasic(key, p)) basics.put(key, true); });
-        return Json.write(basics);
+        Set<String> basics = new TreeSet<>();
+        catalog.prices().forEach((key, p) -> { if (Planner.isBasic(key, p)) basics.add(key); });
+        List<String> plannable = catalog.meals().stream().filter(Generator::canPlan).map(Meal::id).toList();
+        return Json.write(obj("basics", List.copyOf(basics), "plannable", plannable));
     }
 
     /**

@@ -25,7 +25,7 @@ function Main() {
       </View>
     );
   }
-  if (recipe) return <RecipeScreen id={recipe.id} servings={recipe.servings} leftoverFrom={recipe.leftoverFrom} subs={app.plan?.subs} onClose={() => setRecipe(null)} />;
+  if (recipe) return <RecipeScreen app={app} id={recipe.id} servings={recipe.servings} leftoverFrom={recipe.leftoverFrom} subs={app.plan?.subs} onClose={() => setRecipe(null)} />;
 
   const tabs: [Tab, string][] = [['plan', 'Plan'], ['groceries', 'Groceries'], ['week', 'Week']];
   return (

@@ -117,11 +117,12 @@ tests pass without updating them. That means the new code paths make no extra ra
   - **Tests:** pins always appear, on their day when given; leftovers, cook-ahead and freezer notes still work around them;
     the over-budget notice appears; golden tests unchanged.
 
-- [ ] **2.3 App: hearts and pins**
+- [x] **2.3 App: hearts and pins**
   - Saved on the device with the other settings (`app/src/state.ts`): `favorites: string[]`, `pins`.
   - Recipe screen: a heart to favorite, and "Include in next plan" with an optional day.
   - Swap sheet: a small heart on each option, with favorites marked.
   - Week screen: a "Pinned for next plan" list with a remove button for each.
+  - A searchable list of every meal, since recipes otherwise only open from the current week.
   - Send favorites and pins with every generate call; send favorites with swap calls. After a successful new plan,
     clear the pins and show any `notices` in the plan's banner area.
   - **Done when:** type check and lint pass, and the flow works in the browser: favorite, pin,

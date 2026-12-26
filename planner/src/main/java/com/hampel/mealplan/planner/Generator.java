@@ -29,11 +29,13 @@ public final class Generator {
 
     public Generator(Planner planner) { this.planner = planner; }
 
+    /** Batch recipes (energy balls, banana bread, 8 burritos) don't fit a one-day slot yet. */
+    public static boolean canPlan(Meal m) { return m.servings() <= MAX_RECIPE_SERVINGS; }
+
     /** Recipes that can fill a slot, honoring "keep it easy". */
     public List<Meal> pool(Slot slot, Settings s) {
-        // batch recipes (energy balls, banana bread, 8 burritos) don't fit a one-day slot yet
         List<Meal> p = planner.catalog().meals().stream()
-                .filter(m -> m.type().equals(slot.mealType()) && m.servings() <= MAX_RECIPE_SERVINGS).toList();
+                .filter(m -> m.type().equals(slot.mealType()) && canPlan(m)).toList();
         if (s.easy()) {
             List<Meal> easy = p.stream().filter(Meal::easy).toList();
             int needed = 0;
