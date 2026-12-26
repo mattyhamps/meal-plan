@@ -21,6 +21,8 @@ It's all on GitHub Pages. Your settings and plan are saved in the browser you us
 - **Checks:** `.github/workflows/checks.yml` runs the planner tests and the app's type check, lint and web build on
   every push and pull request.
 
+To put it on iPhones through TestFlight and the App Store, see [docs/app-store.md](docs/app-store.md).
+
 One-time setup: in the repo, **Settings › Pages › Build and deployment › Source: GitHub Actions**.
 
 ## Run it on GitHub (Codespaces)
