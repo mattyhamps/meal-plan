@@ -211,8 +211,8 @@ public final class PlanJson {
     }
 
     private static Object freezeNote(FreezeNote f) {
-        return obj("day", f.day(), "slot", f.slot().json(), "key", f.key(), "amount", f.amount(), "unit", f.unit(),
-                "nextDay", f.nextDay(), "how", f.how());
+        return objWithoutNulls("day", f.day(), "slot", f.slot() == null ? null : f.slot().json(), "key", f.key(), "amount", f.amount(),
+                "unit", f.unit(), "neededOn", f.neededOn(), "thaw", f.thaw(), "how", f.how());
     }
 
     private static Object cookAhead(CookAhead c) {

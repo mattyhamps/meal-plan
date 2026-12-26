@@ -36,10 +36,9 @@ export type GroceryItem = {
   needed: number; unit: string; packages: number; size: number; price: number; cost: number;
   usedBy: string[];
 };
+/** No day means as soon as you're home from the store. neededOn is empty if it's just extra. */
 export type FreezeNote = {
-  day: number; slot: Slot; key: string; amount: number; unit: string;
-  nextDay: number | null; // set when some of it is needed again later this week
-  how: string;
+  day?: number; slot?: Slot; key: string; amount: number; unit: string; neededOn: number[]; thaw: boolean; how: string;
 };
 export type CookAhead = {
   kind: 'chicken' | 'protein' | 'rice'; // replaces a rotisserie chicken, adds leftover protein, or day-old rice

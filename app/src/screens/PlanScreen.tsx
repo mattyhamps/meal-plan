@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { App } from '../state';
-import { amountText, formatQty, ingredientText, mealIndex, pieceHint, totalMinutes } from '../format';
+import { amountText, capital, formatQty, ingredientText, listText, mealIndex, pieceHint, totalMinutes } from '../format';
 import { CookAhead, DAYS, FreezeNote, Plan, Slot, SwapOption } from '../types';
 import { planner } from '../planner';
 import { Heart } from '../pins';
@@ -83,6 +83,8 @@ export function PlanScreen({ app, openRecipe, goSetup }: {
     return out;
   };
 
+  const thaw = thawReminders(plan);
+
   const row = (day: number, slot: Slot, label: string, id: string, servings: number, detail: string, canSwap = true) => (
     <View key={slot}>
     <View style={st.row}>
@@ -137,6 +139,7 @@ export function PlanScreen({ app, openRecipe, goSetup }: {
         </View>
       ) : null}
       <Card><BudgetBar total={plan.total} budget={s.budget} /></Card>
+      <FreezeFirst plan={plan} />
       <PrepAhead plan={plan} />
 
       {plan.days.map((d, i) => {
@@ -165,6 +168,7 @@ export function PlanScreen({ app, openRecipe, goSetup }: {
               </View>
             )}
             {d.dinner && row(i, 'dinner', 'Dinner', d.dinner.recipeId, d.dinner.servings, dinnerDetail(d.dinner, s.people))}
+            {thaw.filter(t => t.on === i).map(t => <Note key={t.text} text={t.text} />)}
           </Card>
         );
       })}
@@ -359,20 +363,55 @@ function UseSaved({ list, subs }: { list: CookAhead[]; subs: Record<string, stri
   const parts = [...byDay].map(([d, w]) => `${w.join(' and ')} from ${DAYS[d]}`);
   const extra = [
     list.some(a => a.kind === 'chicken') ? 'No rotisserie chicken needed.' : '',
-    list.some(a => a.freeze) ? 'Thaw it in the fridge the night before.' : '',
   ].filter(Boolean).join(' ');
   return <Note text={`Use the saved ${parts.join(', ')}.`} detail={extra || undefined} />;
 }
 
+const freezeAmount = (n: FreezeNote) =>
+  n.unit === 'each' && n.amount < 1 ? n.key // e.g. part of a ginger root: no odd decimals
+    : amountText(n.amount, n.unit, n.key) + pieceHint(n.key, n.unit === 'lb' ? n.amount * 16 : n.amount);
+const forDays = (n: FreezeNote) => (n.neededOn.length ? ` for ${listText(n.neededOn.map(d => DAYS[d]))}` : '');
+
+/** Raw meat and fish that won't keep until they're cooked, to freeze right after shopping. */
+function FreezeFirst({ plan }: { plan: Plan }) {
+  const list = plan.freezeNotes.filter(n => n.day === undefined);
+  const [open, setOpen] = useState(false);
+  if (!list.length) return null;
+  return (
+    <Pressable onPress={() => setOpen(v => !v)} accessibilityRole="button" accessibilityLabel={`Freeze after shopping. ${open ? 'Hide' : 'Show'} how`}>
+      <Card style={{ gap: 6, backgroundColor: '#E6EEF5', borderColor: '#E6EEF5' }}>
+        <H2 style={{ color: '#2C4A63' }}>❄︎  Freeze after shopping</H2>
+        {list.map(n => (
+          <View key={n.key}>
+            <Text style={[st.freezeText, { fontSize: 15, lineHeight: 21 }]}>{capital(freezeAmount(n))}{forDays(n) || ', extra'}</Text>
+            {open ? <Text style={[st.freezeText, { fontWeight: '400' }]}>{n.how}</Text> : null}
+          </View>
+        ))}
+        <Text style={[st.freezeText, { fontWeight: '400' }]}>This won’t stay good raw until you cook it. We’ll remind you when to thaw it.</Text>
+      </Card>
+    </Pressable>
+  );
+}
+
+/** What to move from the freezer to the fridge, shown the day before it's needed (or the last day before it with meals). */
+function thawReminders(plan: Plan): { on: number; text: string }[] {
+  const out: { on: number; text: string }[] = [];
+  for (let day = 1; day < 7; day++) {
+    const what = plan.freezeNotes.filter(n => n.thaw && n.neededOn.includes(day)).map(n => proteinName(n.key));
+    for (const a of plan.cookAhead) {
+      if (a.freeze && a.forDay === day) what.push(`saved ${a.kind === 'rice' ? 'rice' : proteinName(plan.subs[a.rawKey] ?? a.rawKey)}`);
+    }
+    if (!what.length) continue;
+    let on = day - 1;
+    while (on > 0 && !plan.days[on].breakfast && !plan.days[on].lunch && !plan.days[on].dinner) on--;
+    out.push({ on, text: `${on === day - 1 ? 'Tonight' : `${DAYS[day - 1]} night`}: move the ${listText([...new Set(what)])} to the fridge to thaw for ${DAYS[day]}.` });
+  }
+  return out;
+}
+
 function Freeze({ n }: { n: FreezeNote }) {
   const [open, setOpen] = useState(false);
-  const what = amountText(n.amount, n.unit, n.key) + pieceHint(n.key, n.unit === 'lb' ? n.amount * 16 : n.amount);
-  const partOne = n.unit === 'each' && n.amount < 1; // e.g. part of a ginger root: no odd decimals
-  const text = partOne
-    ? `Freeze the leftover ${n.key} after cooking${n.nextDay == null ? '' : `. You’ll need it ${DAYS[n.nextDay]}`}.`
-    : n.nextDay == null
-    ? `Freeze the extra ${what} after cooking.`
-    : `Freeze the leftover ${what} after cooking. You’ll need it ${DAYS[n.nextDay]}, so move it to the fridge the night before.`;
+  const text = `After cooking, freeze ${n.neededOn.length ? '' : 'the extra '}${freezeAmount(n)}${forDays(n)}.`;
   return (
     <Pressable onPress={() => setOpen(v => !v)} style={st.freeze} accessibilityRole="button" accessibilityLabel={text}>
       <Text style={st.freezeText}>❄︎  {text}</Text>

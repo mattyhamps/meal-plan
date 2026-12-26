@@ -23,8 +23,15 @@ public final class PlanTypes {
     public record GroceryItem(String key, String name, String aisle, boolean basic, double needed, String unit,
                               int packages, double size, double price, double cost, List<String> usedBy) {}
 
-    /** @param nextDay set when some of it is needed again later in the week */
-    public record FreezeNote(int day, Slot slot, String key, double amount, String unit, Integer nextDay, String how) {}
+    /**
+     * Something to freeze.
+     *
+     * @param day      freeze it after cooking this day's meal (in `slot`); null means as soon as you're home from the store
+     * @param neededOn days later in the week that need it; empty if it's just extra
+     * @param thaw     whether it has to move to the fridge the night before it's needed
+     */
+    public record FreezeNote(Integer day, Slot slot, String key, double amount, String unit, List<Integer> neededOn,
+                             boolean thaw, String how) {}
 
     /**
      * Cook extra with an earlier meal for a later one.

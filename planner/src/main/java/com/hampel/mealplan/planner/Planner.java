@@ -474,38 +474,39 @@ public final class Planner {
     // ------------------------------------------------------------------ freezer notes
 
     /**
-     * Walk through the week's uses of one ingredient. Once opened it keeps for `days`. If the
-     * next use is further out than that, freeze what's left; if nothing uses it later and a
-     * meaningful amount is left, freeze the extra.
+     * What to freeze of one ingredient, and when. Raw meat for later in the week goes in the freezer after shopping.
+     * Of anything else, what's for later is set aside the day it's opened, and extra is frozen after the last meal
+     * that uses it, if there's a meaningful amount.
      */
-    private static List<FreezeNote> freezePlan(GroceryItem g, List<Use> list) {
+    private static List<FreezeNote> freezePlan(GroceryItem g, List<Use> uses) {
         Freezer.Info info = Freezer.info(g.key());
-        List<FreezeNote> notes = new ArrayList<>();
-        if (info == null || g.basic() || list.isEmpty()) return notes;
-        List<Use> sorted = new ArrayList<>(list);
+        if (info == null || g.basic() || uses.isEmpty()) return List.of();
+        List<Use> sorted = new ArrayList<>(uses);
         sorted.sort(Comparator.comparingInt(u -> order(u.day(), u.slot())));
-        // merge uses of the same meal (an ingredient can appear twice in one recipe)
-        List<double[]> merged = new ArrayList<>(); // {day, slotOrdinal, amt}
+        boolean raw = info.kind() == Freezer.Kind.RAW;
+        int from = raw ? SHOPPING_DAY : sorted.get(0).day();
+        Use lastFresh = null;
+        double fresh = 0, later = 0;
+        List<Integer> neededOn = new ArrayList<>();
         for (Use u : sorted) {
-            double[] last = merged.isEmpty() ? null : merged.get(merged.size() - 1);
-            if (last != null && last[0] == u.day() && last[1] == u.slot().ordinal()) last[2] += u.amt();
-            else merged.add(new double[] {u.day(), u.slot().ordinal(), u.amt()});
+            if (u.day() - from <= info.days()) {
+                fresh += u.amt();
+                lastFresh = u;
+            } else {
+                later += u.amt();
+                if (!neededOn.contains(u.day())) neededOn.add(u.day());
+            }
         }
-        double remaining = g.packages() * g.size();
-        int opened = (int) merged.get(0)[0];
-        for (int k = 0; k < merged.size(); k++) {
-            double[] u = merged.get(k);
-            remaining -= u[2];
-            if (remaining <= 0) break;
-            double[] next = k + 1 < merged.size() ? merged.get(k + 1) : null;
-            if (next != null && next[0] - opened <= info.days()) continue;
-            boolean worthIt = remaining >= g.size() * 0.15 && remaining * g.price() / g.size() >= 0.5;
-            if (next == null && !worthIt) continue;
-            if (next != null && remaining < g.size() * 0.03) continue;
-            notes.add(new FreezeNote((int) u[0], Slot.values()[(int) u[1]], g.key(), remaining, g.unit(),
-                    next != null ? (int) next[0] : null, info.how()));
-            if (next != null) opened = (int) next[0]; // thawed for that meal, so the clock restarts
+        double left = g.packages() * g.size() - fresh;
+        if (info.kind() == Freezer.Kind.SHELF) {
+            double unopened = Math.floor(left / g.size() + 1e-6) * g.size();
+            left -= unopened;
+            if (later <= unopened) neededOn.clear();
         }
-        return notes;
+        boolean worthIt = left >= g.size() * 0.15 && left * g.price() / g.size() >= 0.5;
+        if (left <= g.size() * PKG_TOLERANCE || (neededOn.isEmpty() && !worthIt)) return List.of();
+        Use when = neededOn.isEmpty() ? lastFresh : sorted.get(0);
+        return List.of(new FreezeNote(raw ? null : when.day(), raw ? null : when.slot(), g.key(), left, g.unit(),
+                neededOn, info.thaw(), info.how()));
     }
 }

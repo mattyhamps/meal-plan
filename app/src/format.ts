@@ -46,18 +46,27 @@ export function pieceHint(key: string, oz: number): string {
   return ` (about ${formatQty(n)} ${n <= 1 ? p[1] : p[2]})`;
 }
 
-/** "6 oz ground turkey", "4 slices sandwich bread", "1 can chicken broth"-style text. */
+// Price keys that read oddly out loud
+const NAME_FIX: Record<string, string> = {
+  'cheddar shredded': 'shredded cheddar', 'mozzarella shredded': 'shredded mozzarella', 'mexican cheese': 'shredded Mexican cheese',
+  'chicken thighs boneless': 'boneless chicken thighs', 'chicken thighs bone-in': 'bone-in chicken thighs',
+  'basil dried': 'dried basil', 'thyme dried': 'dried thyme', 'bbq sauce': 'BBQ sauce', 'pork butt': 'pork shoulder',
+};
+/** A price key as you'd say it: "shredded cheddar". */
+export const itemName = (key: string) => NAME_FIX[key] ?? key;
+export const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** "6 oz ground turkey", "3½ cups chicken broth", "4 potato buns"-style text. */
 export function amountText(amount: number, unit: string, key: string): string {
-  if (unit === 'lb') return amount < 1 ? `${Math.max(1, Math.round(amount * 16))} oz ${key}` : `${formatQty(amount)} lb ${key}`;
-  if (unit === 'oz' || unit === 'fl oz') return `${Math.max(1, Math.round(amount))} ${unit} ${key}`;
-  if (unit === 'slice') return `${Math.max(1, Math.round(amount))} slices ${key}`;
-  if (unit === 'each') {
-    amount = Math.max(0.5, Math.round(amount * 2) / 2);
-    const one = amount <= 1.01;
-    const name = one ? key.replace(/s$/, '') : key.endsWith('s') ? key : key + 's';
-    return `${formatQty(amount)} ${name}`;
-  }
-  return `${formatQty(amount)} ${unit} ${key}`;
+  if (unit === 'lb') return amount < 1 ? `${Math.max(1, Math.round(amount * 16))} oz ${itemName(key)}` : `${formatQty(roundTo(amount, 0.25))} lb ${itemName(key)}`;
+  const k = kitchenAmount(key, amount, unit);
+  if (k.unit !== 'each') return `${formatQty(k.qty)} ${k.qty > 1.01 && UNIT_PLURAL[k.unit] ? UNIT_PLURAL[k.unit] : k.unit} ${itemName(key)}`;
+  return `${formatQty(k.qty)} ${k.qty <= 1.01 ? key.replace(/s$/, '') : key.endsWith('s') ? key : key + 's'}`;
+}
+
+/** "Mon", "Mon and Tue", "Mon, Tue and Wed" */
+export function listText(words: string[]): string {
+  return words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
 }
 
 const HERBS = new Set(['cilantro', 'parsley', 'dill', 'basil', 'mint', 'thai basil', 'thyme', 'rosemary']);

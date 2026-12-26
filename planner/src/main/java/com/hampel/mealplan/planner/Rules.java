@@ -40,6 +40,10 @@ public final class Rules {
     /** Packs we'd actually buy for the group (whichever covers the week for less). */
     public static final List<String> CHICKEN_BUY = List.of("chicken breast", "chicken thighs boneless");
 
+    // ---- freezing ----
+    /** Shopping happens the day before the week starts, so on Wednesday the groceries are 3 days old. */
+    public static final int SHOPPING_DAY = -1;
+
     // ---- cook once, use twice ----
     public static final String COOKED_CHICKEN = "rotisserie chicken";
     /** Meat from one rotisserie chicken, matching how recipes were priced. */
