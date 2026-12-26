@@ -82,6 +82,13 @@ public final class PlanJson {
     /** A set of ids or price keys; empty if the field is missing. */
     static Set<String> ids(Object v) { return new HashSet<>(list(v, PlanJson::str)); }
 
+    /** Corrected package prices by price key; empty if the field is missing. */
+    static Map<String, Double> correctedPrices(Object v) {
+        Map<String, Double> out = new LinkedHashMap<>();
+        if (v != null) map(v).forEach((key, price) -> { if (num(price) > 0) out.put(key, num(price)); });
+        return out;
+    }
+
     /** Meals the next week has to include; none if the field is missing. */
     static List<Pin> pins(Object v) {
         return list(v, o -> new Pin(str(map(o).get("recipeId")), integerOrNull(map(o).get("day"))));
@@ -204,8 +211,8 @@ public final class PlanJson {
     }
 
     private static Object freezeNote(FreezeNote f) {
-        return obj("day", f.day(), "slot", f.slot().json(), "key", f.key(), "amount", f.amount(), "unit", f.unit(),
-                "nextDay", f.nextDay(), "how", f.how());
+        return objWithoutNulls("day", f.day(), "slot", f.slot() == null ? null : f.slot().json(), "key", f.key(), "amount", f.amount(),
+                "unit", f.unit(), "neededOn", f.neededOn(), "thaw", f.thaw(), "how", f.how());
     }
 
     private static Object cookAhead(CookAhead c) {

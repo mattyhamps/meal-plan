@@ -25,12 +25,12 @@ public final class TestData {
     }
 
     /** The recipes and prices the app ships with, for tests that call the planner's classes directly. */
-    static Catalog catalog() throws IOException {
+    public static Catalog catalog() throws IOException {
         return PlanJson.catalog(Files.readString(DATA.resolve("meals.json")), Files.readString(DATA.resolve("prices.json")));
     }
 
     /** Every meal of the week on. */
-    static Settings settings(int people, double budget) {
+    public static Settings settings(int people, double budget) {
         return new Settings(people, budget, false, new SlotFlags(allWeek(), allWeek(), allWeek()));
     }
 

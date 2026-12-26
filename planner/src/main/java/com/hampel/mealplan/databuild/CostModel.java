@@ -57,7 +57,7 @@ final class CostModel {
             e("lettuce head", 1), e("lettuce leaf", 0.08), e("bell pepper cup", 1), e("carrots each", 0.15),
             e("broccoli oz", 1.0 / 12), e("zucchini each", 1), e("rotisserie chicken cup", 0.33),
             e("rotisserie chicken oz", 1.0 / 24), e("rotisserie chicken lb", 0.67), e("cucumber each", 1),
-            e("banana each", 1), e("carrots cup", 0.3), e("potatoes each", 0.1), e("bell pepper each", 1),
+            e("banana each", 1), e("carrots cup", 0.3), e("potatoes each", 0.5), e("bell pepper each", 1),
             e("onion each", 1), e("eggplant each", 1), e("avocado each", 1), e("apple oz", 1.0 / 6),
             e("apple cup", 0.5), e("avocado tbsp", 1.0 / 8), e("gouda slice", 0.75), e("sweet potatoes each", 0.6),
             e("nori each", 0.077), e("chicken thighs bone-in each", 0.4), e("lasagna noodles each", 0.8),
@@ -90,7 +90,7 @@ final class CostModel {
         if (soldWeight != null) {
             if (weight != null) return qty * weight / soldWeight;
             if (volume != null) return qty * volume / 8 * OZ_PER_CUP.getOrDefault(key, SPICE_OZ_PER_CUP) / soldWeight;
-            if (unit.equals("packet")) return OZ_PER_PACKET.getOrDefault(key, 1.0) / soldWeight;
+            if (unit.equals("packet")) return qty * OZ_PER_PACKET.getOrDefault(key, 1.0) / soldWeight;
             if (unit.equals("can (15 oz)")) return qty * 15 / soldWeight;
             return unit.equals("bag") && sold.equals("oz") ? Double.valueOf(qty * p.size()) : null;
         }

@@ -66,13 +66,9 @@ export function Small({ children, style }: { children: React.ReactNode; style?: 
   return <Text style={[s.small, style]}>{children}</Text>;
 }
 
-export function Checkbox({ on, onPress, label }: { on: boolean; onPress: () => void; label?: string }) {
-  return (
-    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={label}
-      onPress={onPress} hitSlop={8} style={[s.box, on && s.boxOn]}>
-      {on ? <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>✓</Text> : null}
-    </Pressable>
-  );
+/** The box of a checklist item. The whole item is the button, so it's easy to hit while pushing a cart. */
+export function Tick({ on }: { on: boolean }) {
+  return <View style={[s.box, on && s.boxOn]}>{on ? <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>✓</Text> : null}</View>;
 }
 
 export const s = StyleSheet.create({

@@ -31,7 +31,7 @@ class PinsTest {
     PinsTest() throws IOException {}
 
     private Generated make(Settings s, int seed, Pin... pins) {
-        return generator.generate(s, Set.of(), seed, Set.of(), List.of(pins));
+        return generator.generate(s, Set.of(), seed, Set.of(), Set.of(), List.of(pins));
     }
 
     private static Settings turnOff(Settings s, Slot slot, int... days) {

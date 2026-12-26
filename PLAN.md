@@ -146,15 +146,9 @@ produces a reviewable change.
     **Wait for Matthew's OK before 3.2.**
   - **Result:** ACME's terms rule out automated price checks. The options are in a comment on issue #6.
 
-- [ ] **3.2 Build the price refresh tool** (waiting for Matthew to pick an option on issue #6; the steps below assumed
-  automation was allowed)
-  - `com.hampel.mealplan.databuild.PriceRefresh`, run by hand with one command. It re-checks each product, updates
-    `prices_havertown.txt`, sets the new "prices as of" date, and runs the data builder from task 1.1.
-  - Write a report (`data-source/price-report.md`): price changes with the biggest moves first, products not found, and
-    products whose size changed. **Don't guess** a replacement for a missing or resized product; list it for Matthew.
-  - Never run it automatically on a schedule. The PR shows the price changes for review.
-  - **Manual fallback** if automation isn't allowed or doesn't work: the tool prints a checklist of products to look up,
-    and reads back a simple CSV Matthew fills in.
+- [x] **3.2 Correct prices in the app** (instead of a refresh tool, since automated price checks aren't allowed)
+  - Tap a price on the grocery list to correct it. Corrections are saved on the device, used by every later plan, and can
+    be undone. The planner takes them as an optional `prices` map in `generate`, `derive` and `swaps`.
 
 - [x] **3.3 Show price freshness in the app.**
   - The Week screen already shows "checked <date>". If prices are more than 45 days old, also show a gentle note on the

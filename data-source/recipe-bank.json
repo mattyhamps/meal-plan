@@ -409,7 +409,7 @@
      "item": "pineapple",
      "qty": 4,
      "unit": "oz",
-     "priceKey": "apple"
+     "priceKey": "pineapple"
     },
     {
      "item": "cilantro",
@@ -951,7 +951,7 @@
      "item": "chickpeas",
      "qty": 1,
      "unit": "can (15 oz)",
-     "priceKey": "frozen peas"
+     "priceKey": "chickpeas"
     },
     {
      "item": "zucchini",
@@ -2690,7 +2690,7 @@
      "item": "buttermilk ranch dressing",
      "qty": 1.5,
      "unit": "oz",
-     "priceKey": "butter"
+     "priceKey": "ranch dressing"
     },
     {
      "item": "honey Dijon dressing",
@@ -3421,7 +3421,7 @@
      "item": "pineapple",
      "qty": 4,
      "unit": "oz",
-     "priceKey": "apple"
+     "priceKey": "pineapple"
     },
     {
      "item": "tomato",
@@ -3490,7 +3490,7 @@
      "item": "buttermilk biscuit dough",
      "qty": 6,
      "unit": "oz",
-     "priceKey": "butter"
+     "priceKey": "biscuit dough"
     },
     {
      "item": "carrots",
@@ -3689,7 +3689,7 @@
      "item": "buttermilk biscuit dough",
      "qty": 6,
      "unit": "oz",
-     "priceKey": "butter"
+     "priceKey": "biscuit dough"
     },
     {
      "item": "carrots",
@@ -3991,7 +3991,7 @@
      "item": "chicken broth or apple juice",
      "qty": 0.5,
      "unit": "cup",
-     "priceKey": "apple"
+     "priceKey": "chicken broth"
     },
     {
      "item": "BBQ sauce",
@@ -4011,7 +4011,7 @@
      "item": "olive or avocado oil",
      "qty": 2,
      "unit": "tbsp",
-     "priceKey": "avocado"
+     "priceKey": "olive oil"
     }
    ],
    "blends": [
@@ -4701,7 +4701,7 @@
      "item": "creamy peanut butter",
      "qty": 1,
      "unit": "cup",
-     "priceKey": "butter"
+     "priceKey": "peanut butter"
     },
     {
      "item": "mini chocolate chips",
@@ -5966,7 +5966,7 @@
      "item": "natural peanut butter",
      "qty": 0.5,
      "unit": "cup",
-     "priceKey": "butter"
+     "priceKey": "peanut butter"
     },
     {
      "item": "tamari or soy sauce",
@@ -6732,7 +6732,7 @@
      "item": "peanut butter",
      "qty": 0.5,
      "unit": "cup",
-     "priceKey": "butter"
+     "priceKey": "peanut butter"
     },
     {
      "item": "brown sugar",
@@ -7431,7 +7431,7 @@
      "item": "creamy peanut butter",
      "qty": 1,
      "unit": "tbsp",
-     "priceKey": "butter"
+     "priceKey": "peanut butter"
     },
     {
      "item": "full-fat coconut milk",
@@ -7467,7 +7467,7 @@
      "item": "chickpeas",
      "qty": 15,
      "unit": "oz",
-     "priceKey": "frozen peas"
+     "priceKey": "chickpeas"
     },
     {
      "item": "sesame seeds",
@@ -7761,7 +7761,7 @@
      "item": "peanut butter (optional)",
      "qty": 1,
      "unit": "tbsp",
-     "priceKey": "butter"
+     "priceKey": "peanut butter"
     }
    ],
    "pantry": [
@@ -7951,7 +7951,7 @@
      "item": "peanut butter",
      "qty": 2,
      "unit": "tbsp",
-     "priceKey": "butter"
+     "priceKey": "peanut butter"
     },
     {
      "item": "banana",
@@ -8313,7 +8313,7 @@
      "item": "peanut butter",
      "qty": 2,
      "unit": "tbsp",
-     "priceKey": "butter"
+     "priceKey": "peanut butter"
     },
     {
      "item": "jelly or jam",

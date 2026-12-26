@@ -3,7 +3,7 @@
 import * as generated from './generated/planner.js';
 import meals from './generated/meals.json';
 import prices from './generated/prices.json';
-import type { Choices, Generated, Pin, Plan, Settings, Slot, SwapOption } from '../types';
+import type { Choices, Generated, Pin, Plan, PriceFixes, Settings, Slot, SwapOption } from '../types';
 
 /** The functions BrowserPlanner.java exports: JSON text in, JSON text out. */
 type Fn = (request: string) => string;
@@ -33,14 +33,16 @@ async function call<T>(fn: Fn, request: object): Promise<T> {
 
 export const planner = {
   /** Make a new week, with favorites more often and every pin in it. */
-  generate: (settings: Settings, have: string[], seed: number, favorites: string[], pins: Pin[]) =>
-    call<Generated>(java.generate, { settings, have, seed, favorites, pins }),
+  generate: (settings: Settings, have: string[], seed: number, favorites: string[], recent: string[], pins: Pin[],
+    prices: PriceFixes) =>
+    call<Generated>(java.generate, { settings, have, seed, favorites, recent, pins, prices }),
   /** The full plan for a week of chosen recipes. */
-  derive: (settings: Settings, choices: Choices, have: string[]) =>
-    call<Plan>(java.derive, { settings, choices, have }),
+  derive: (settings: Settings, choices: Choices, have: string[], prices: PriceFixes) =>
+    call<Plan>(java.derive, { settings, choices, have, prices }),
   /** A few alternatives for one meal. */
-  swaps: (settings: Settings, choices: Choices, have: string[], day: number, slot: Slot, seed: number, favorites: string[]) =>
-    call<SwapOption[]>(java.swaps, { settings, choices, have, day, slot, seed, favorites }),
+  swaps: (settings: Settings, choices: Choices, have: string[], day: number, slot: Slot, seed: number, favorites: string[],
+    prices: PriceFixes) =>
+    call<SwapOption[]>(java.swaps, { settings, choices, have, day, slot, seed, favorites, prices }),
   /** Put a recipe in a slot. */
   swap: (choices: Choices, day: number, slot: Slot, recipeId: string) =>
     call<Choices>(java.swap, { choices, day, slot, recipeId }),

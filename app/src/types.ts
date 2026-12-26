@@ -36,10 +36,9 @@ export type GroceryItem = {
   needed: number; unit: string; packages: number; size: number; price: number; cost: number;
   usedBy: string[];
 };
+/** No day means as soon as you're home from the store. neededOn is empty if it's just extra. */
 export type FreezeNote = {
-  day: number; slot: Slot; key: string; amount: number; unit: string;
-  nextDay: number | null; // set when some of it is needed again later this week
-  how: string;
+  day?: number; slot?: Slot; key: string; amount: number; unit: string; neededOn: number[]; thaw: boolean; how: string;
 };
 export type CookAhead = {
   kind: 'chicken' | 'protein' | 'rice'; // replaces a rotisserie chicken, adds leftover protein, or day-old rice
@@ -56,6 +55,8 @@ export type Plan = {
   unusedPortions: number;
 };
 
+/** Package prices the person corrected on the grocery list, by price key. */
+export type PriceFixes = Record<string, number>;
 /** A recipe that has to be in the next plan. day is 0-6 for Mon-Sun, or null for any day. */
 export type Pin = { recipeId: string; day: number | null };
 /** notices is only there when there's something to say about the pins. */
