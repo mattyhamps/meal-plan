@@ -60,6 +60,7 @@ class FavoritesTest {
 
     @Test
     void swapsOfferFavoritesFirst() {
+        Settings week = TestData.settings(2, 130); // room for plenty of swaps to fit
         Choices choices = generator.generate(week, Set.of(), 7, Set.of(), List.of()).choices();
         Swaps swaps = new Swaps(planner, generator);
         // take favorites from what's offered anyway, so they're known to fit

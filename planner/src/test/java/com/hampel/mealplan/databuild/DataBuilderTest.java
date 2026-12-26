@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.hampel.mealplan.TestData;
 import com.hampel.mealplan.data.Json;
+import com.hampel.mealplan.model.Ing;
+import com.hampel.mealplan.model.Meal;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -46,6 +48,28 @@ class DataBuilderTest {
             }
         }
         assertTrue(checked > 500, "only checked " + checked);
+    }
+
+    /**
+     * "Peanut butter" used to be bought as butter and "chickpeas" as frozen peas, because a shorter name matched first.
+     * If something on the price list has the ingredient's whole name, that's what has to be bought.
+     */
+    @Test
+    void ingredientsAreBoughtAsThemselves() throws IOException {
+        Set<String> sold = TestData.catalog().prices().keySet();
+        for (Meal m : TestData.catalog().meals()) {
+            if (m.anchor() != null) assertTrue(m.ingredients().stream().anyMatch(i -> m.anchor().equals(i.key())), m.id() + " doesn't buy its " + m.anchor());
+            for (Ing i : m.allIngredients()) {
+                if (i.key() == null || i.isBlend()) continue;
+                String name = i.item().toLowerCase().replaceAll("\\s*\\(.*?\\)", "").trim();
+                if (sold.contains(name)) assertEquals(name, i.key(), m.id());
+            }
+        }
+        IngredientKeys keys = new IngredientKeys(SOURCE.resolve("ingredient-keys.txt"));
+        Map.of("creamy peanut butter", "peanut butter", "buttermilk biscuit dough", "biscuit dough",
+                "buttermilk ranch dressing", "ranch dressing", "chickpeas", "chickpeas", "pineapple", "pineapple",
+                "chicken broth or apple juice", "chicken broth", "olive or avocado oil", "olive oil")
+                .forEach((item, key) -> assertEquals(key, keys.find(item), item));
     }
 
     @Test
