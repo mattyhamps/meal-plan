@@ -48,9 +48,8 @@ public final class Swaps {
                 if (alreadyPlanned) continue;
                 if (usedProteins.getOrDefault(m.proteinOrId(), 0) >= MAX_SAME_PROTEIN) continue;
             }
-            String[] days = Generator.copy(choices.get(slot));
-            days[day] = m.id();
-            double total = planner.derive(choices.with(slot, days), s, have).total();
+            // price the same change the app will make: a breakfast or lunch swap changes every matching day
+            double total = planner.derive(Edits.applySwap(choices, day, slot, m.id()), s, have).total();
             opts.add(new SwapOption(m.id(), total, Planner.round2(total - base)));
         }
         // keep options that stay near the budget, then pick a varied few
