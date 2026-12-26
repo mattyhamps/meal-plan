@@ -98,9 +98,9 @@ Before this phase, `data-source/cost.py` and `data-source/export_app_data.py` tu
 Both change how weeks are picked. **With no favorites and no pins, plans must come out exactly as before**: the golden
 tests pass without updating them. That means the new code paths make no extra random draws unless favorites or pins exist.
 
-- [ ] **2.1 Planner: favorites** (#3)
+- [x] **2.1 Planner: favorites** (#3)
   - `BrowserPlanner.generate` takes an optional `favorites: string[]` (recipe ids). Missing or empty means "as before".
-  - In `Generator.randomChoices`, favorites are more likely to be picked (`Rules.FAVORITE_WEIGHT`, start at 3×). In
+  - In `Generator.randomChoices`, favorites are more likely to be picked (`Rules.FAVORITE_WEIGHT`, 3×). In
     `Generator.objective`, give favorites a small bonus (`Rules.FAVORITE_BONUS`, in dollars per favorite planned) so they
     win close calls but never beat the budget.
   - Swap suggestions (`BrowserPlanner.swaps`) take optional `favorites` too and list favorites first among options that fit.

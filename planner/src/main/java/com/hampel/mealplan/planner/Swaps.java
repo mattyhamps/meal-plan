@@ -1,5 +1,6 @@
 package com.hampel.mealplan.planner;
 
+import static com.hampel.mealplan.planner.Rules.FAVORITE_SWAPS;
 import static com.hampel.mealplan.planner.Rules.MAX_SAME_PROTEIN;
 
 import com.hampel.mealplan.model.Choices;
@@ -24,7 +25,9 @@ public final class Swaps {
         this.generator = generator;
     }
 
-    public List<SwapOption> options(Choices choices, int day, Slot slot, Settings s, Set<String> have, long seed, int count) {
+    /** @param favorites recipe ids to offer first, when they fit the budget */
+    public List<SwapOption> options(Choices choices, int day, Slot slot, Settings s, Set<String> have, long seed,
+                                    int count, Set<String> favorites) {
         String current = choices.get(slot)[day];
         double base = planner.derive(choices, s, have).total();
         Map<String, Integer> usedProteins = new HashMap<>();
@@ -53,13 +56,24 @@ public final class Swaps {
         // keep options that stay near the budget, then pick a varied few
         double limit = Math.max(s.budget(), base) + 3;
         List<SwapOption> ok = opts.stream().filter(o -> o.total() <= limit).toList();
-        List<SwapOption> picked = new ArrayList<>(new Rng(seed).shuffle(ok).subList(0, Math.min(count, ok.size())));
+        List<SwapOption> picked = pick(new Rng(seed).shuffle(ok), count, favorites);
         if (picked.size() < count) {
             List<SwapOption> rest = new ArrayList<>(opts.stream().filter(o -> picked.stream().noneMatch(p -> p == o)).toList());
             rest.sort(Comparator.comparingDouble(SwapOption::total));
             picked.addAll(rest.subList(0, Math.min(count - picked.size(), rest.size())));
         }
-        picked.sort(Comparator.comparingDouble(SwapOption::delta));
+        picked.sort(Comparator.comparing((SwapOption o) -> !favorites.contains(o.recipeId()))
+                .thenComparingDouble(SwapOption::delta));
+        return picked;
+    }
+
+    /** The first few options, making room for a favorite or two if any are on the list. */
+    private static List<SwapOption> pick(List<SwapOption> shuffled, int count, Set<String> favorites) {
+        List<SwapOption> picked = new ArrayList<>();
+        for (SwapOption o : shuffled) {
+            if (picked.size() < Math.min(count, FAVORITE_SWAPS) && favorites.contains(o.recipeId())) picked.add(o);
+        }
+        for (SwapOption o : shuffled) if (picked.size() < count && !favorites.contains(o.recipeId())) picked.add(o);
         return picked;
     }
 }

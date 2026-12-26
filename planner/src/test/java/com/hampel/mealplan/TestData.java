@@ -1,7 +1,10 @@
 package com.hampel.mealplan;
 
-import com.hampel.mealplan.data.Json;
+import com.hampel.mealplan.data.Catalog;
+import com.hampel.mealplan.model.Settings;
+import com.hampel.mealplan.model.SlotFlags;
 import com.hampel.mealplan.web.BrowserPlanner;
+import com.hampel.mealplan.web.PlanJson;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,6 +23,18 @@ public final class TestData {
     static void loadPlanner() throws IOException {
         BrowserPlanner.load(Files.readString(DATA.resolve("meals.json")), Files.readString(DATA.resolve("prices.json")));
     }
+
+    /** The recipes and prices the app ships with, for tests that call the planner's classes directly. */
+    static Catalog catalog() throws IOException {
+        return PlanJson.catalog(Files.readString(DATA.resolve("meals.json")), Files.readString(DATA.resolve("prices.json")));
+    }
+
+    /** Every meal of the week on. */
+    static Settings settings(int people, double budget) {
+        return new Settings(people, budget, false, new SlotFlags(allWeek(), allWeek(), allWeek()));
+    }
+
+    private static boolean[] allWeek() { return new boolean[] {true, true, true, true, true, true, true}; }
 
     /** Where two parsed JSON values differ, or null. Numbers match within rounding; a missing field equals null. */
     public static String firstDifference(String path, Object want, Object got) {

@@ -1,5 +1,7 @@
 package com.hampel.mealplan.web;
 
+import com.hampel.mealplan.data.Catalog;
+import com.hampel.mealplan.data.Json;
 import com.hampel.mealplan.model.Choices;
 import com.hampel.mealplan.model.Ing;
 import com.hampel.mealplan.model.Meal;
@@ -32,7 +34,7 @@ import java.util.function.Function;
  * build has no reflection. When a record in model/ gains a field the app needs, add it here too.
  * Field names match app/src/types.ts.
  */
-final class PlanJson {
+public final class PlanJson {
     private PlanJson() {}
 
     // ------------------------------------------------------------------ reading
@@ -71,14 +73,20 @@ final class PlanJson {
 
     static Choices choices(Object v) {
         Map<String, Object> m = map(v);
-        return new Choices(ids(m.get("breakfast")), ids(m.get("lunch")), ids(m.get("dinner")));
+        return new Choices(week(m.get("breakfast")), week(m.get("lunch")), week(m.get("dinner")));
     }
 
-    private static String[] ids(Object v) { return list(v, PlanJson::str).toArray(new String[0]); }
+    private static String[] week(Object v) { return list(v, PlanJson::str).toArray(new String[0]); }
 
-    static Set<String> have(Object v) { return new HashSet<>(list(v, PlanJson::str)); }
+    /** A set of ids or price keys; empty if the field is missing. */
+    static Set<String> ids(Object v) { return new HashSet<>(list(v, PlanJson::str)); }
 
-    static List<Meal> meals(Object v) { return list(v, PlanJson::meal); }
+    /** The recipes and prices, from the text of the two data files. */
+    public static Catalog catalog(String mealsJson, String pricesJson) {
+        return Catalog.of(meals(Json.parse(mealsJson)), prices(Json.parse(pricesJson)));
+    }
+
+    private static List<Meal> meals(Object v) { return list(v, PlanJson::meal); }
 
     private static Meal meal(Object v) {
         Map<String, Object> m = map(v);
@@ -96,7 +104,7 @@ final class PlanJson {
                 (Double) m.get("pkg"), (Double) m.get("cost"));
     }
 
-    static Map<String, Price> prices(Object v) {
+    private static Map<String, Price> prices(Object v) {
         Map<String, Price> out = new LinkedHashMap<>();
         for (Map.Entry<String, Object> e : map(v).entrySet()) {
             Map<String, Object> m = map(e.getValue());

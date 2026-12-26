@@ -1,7 +1,9 @@
 package com.hampel.mealplan.planner;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Small seeded random generator (xorshift32). The same seed always gives the same plan,
@@ -21,6 +23,17 @@ public final class Rng {
         s ^= s >>> 17;
         s ^= s << 5;
         return Integer.toUnsignedLong(s) / 4294967296.0;
+    }
+
+    /** A shuffled copy where items with a higher weight tend to come earlier. */
+    public <T> List<T> shuffle(List<T> a, ToDoubleFunction<T> weight) {
+        record Drawn<T>(T item, double rank) {}
+        List<Drawn<T>> drawn = new ArrayList<>();
+        for (T t : a) drawn.add(new Drawn<>(t, Math.pow(next(), 1 / weight.applyAsDouble(t))));
+        drawn.sort(Comparator.comparingDouble(d -> -d.rank()));
+        List<T> out = new ArrayList<>();
+        for (Drawn<T> d : drawn) out.add(d.item());
+        return out;
     }
 
     /** A shuffled copy (Fisher-Yates). */

@@ -70,6 +70,15 @@ public final class Rules {
     public static final int MAX_PASSES = 3;
     /** Each dollar over budget counts this much against a plan. */
     public static final double OVER_BUDGET_WEIGHT = 4;
+    /** A favorite is this many times as likely as another recipe to be tried first in a random week. */
+    public static final double FAVORITE_WEIGHT = 3;
+    /**
+     * Each favorite in a week makes up for this many dollars of wasted food, so favorites win close calls.
+     * It only counts for weeks within the budget, so a favorite is never a reason to go over.
+     */
+    public static final double FAVORITE_BONUS = 6;
+    /** At most this many of the swap suggestions are favorites, so there's always something else to see. */
+    public static final int FAVORITE_SWAPS = 2;
     /** Penalty per dinner portion with no lunch to go to. */
     public static final double UNUSED_PORTION_PENALTY = 2;
 }

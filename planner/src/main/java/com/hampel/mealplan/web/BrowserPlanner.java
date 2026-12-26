@@ -6,7 +6,6 @@ import com.hampel.mealplan.data.Catalog;
 import com.hampel.mealplan.data.Json;
 import com.hampel.mealplan.model.PlanTypes.Generated;
 import com.hampel.mealplan.model.PlanTypes.Moved;
-import com.hampel.mealplan.model.Price;
 import com.hampel.mealplan.planner.Edits;
 import com.hampel.mealplan.planner.Generator;
 import com.hampel.mealplan.planner.Planner;
@@ -30,20 +29,21 @@ public final class BrowserPlanner {
     /** Hand over the recipes and prices. Call once, first. Returns the price keys that are pantry basics. */
     @JSExport
     public static String load(String mealsJson, String pricesJson) {
-        Map<String, Price> prices = prices(Json.parse(pricesJson));
-        planner = new Planner(Catalog.of(meals(Json.parse(mealsJson)), prices));
+        Catalog catalog = catalog(mealsJson, pricesJson);
+        planner = new Planner(catalog);
         generator = new Generator(planner);
         swaps = new Swaps(planner, generator);
         Map<String, Object> basics = new LinkedHashMap<>();
-        prices.forEach((key, p) -> { if (Planner.isBasic(key, p)) basics.put(key, true); });
+        catalog.prices().forEach((key, p) -> { if (Planner.isBasic(key, p)) basics.put(key, true); });
         return Json.write(basics);
     }
 
-    /** Make a new week. */
+    /** Make a new week. `favorites` (recipe ids) is optional, here and in swaps. */
     @JSExport
     public static String generate(String request) {
         Map<String, Object> r = map(Json.parse(request));
-        Generated g = generator.generate(settings(r.get("settings")), have(r.get("have")), integer(r.get("seed")));
+        Generated g = generator.generate(settings(r.get("settings")), ids(r.get("have")), integer(r.get("seed")),
+                ids(r.get("favorites")));
         return Json.write(obj("choices", choicesOut(g.choices()), "plan", plan(g.plan())));
     }
 
@@ -51,7 +51,7 @@ public final class BrowserPlanner {
     @JSExport
     public static String derive(String request) {
         Map<String, Object> r = map(Json.parse(request));
-        return Json.write(plan(planner.derive(choices(r.get("choices")), settings(r.get("settings")), have(r.get("have")))));
+        return Json.write(plan(planner.derive(choices(r.get("choices")), settings(r.get("settings")), ids(r.get("have")))));
     }
 
     /** Three alternatives for one meal, with how each changes the total. */
@@ -59,7 +59,7 @@ public final class BrowserPlanner {
     public static String swaps(String request) {
         Map<String, Object> r = map(Json.parse(request));
         return Json.write(each(swaps.options(choices(r.get("choices")), integer(r.get("day")), slot(r.get("slot")),
-                settings(r.get("settings")), have(r.get("have")), integer(r.get("seed")), 3), PlanJson::swapOption));
+                settings(r.get("settings")), ids(r.get("have")), integer(r.get("seed")), 3, ids(r.get("favorites"))), PlanJson::swapOption));
     }
 
     /** Put a recipe in a slot. */
